@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="vi" id="root-html" style="font-size: 16px;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập & Kiểm Tra Cuối HKI - Lớp 4</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font chữ thân thiện cho học sinh tiểu học -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tải Icon FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html {
+            transition: font-size 0.2s ease;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            color: #1e293b;
+        }
+        /* Hiệu ứng ẩn/hiện thẻ ghi nhớ */
+        .blur-answer {
+            filter: blur(6px);
+            user-select: none;
+            transition: all 0.25s ease;
+            cursor: pointer;
+            background-color: #e2e8f0;
+            border-radius: 0.5rem;
+        }
+        .blur-answer:hover {
+            filter: blur(4px);
+        }
+        .revealed {
+            filter: none;
+            user-select: auto;
+            background-color: transparent;
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Ẩn thanh cuộn ngang trên mobile cho thanh môn học nhưng vẫn vuốt mượt */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER / THANH ĐIỀU HƯỚNG CHÍNH -->
+    <header class="bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 bg-white text-blue-600 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black shadow shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-xl font-black tracking-wide leading-tight">ÔN TẬP & KIỂM TRA CUỐI HKI - LỚP 4</h1>
+                        <p class="text-[11px] sm:text-sm text-sky-100 font-semibold line-clamp-1">Đầy đủ 100% Đề cương: Công nghệ • Khoa học • Lịch sử - Địa lí • Tin học • Anh văn</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút chuyển đổi 2 chế độ chính, Điều chỉnh cỡ chữ & Xuất mã nhúng -->
+            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="tab-review" onclick="switchMainMode('review')" class="px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-base transition flex items-center gap-1.5 sm:gap-2 bg-amber-400 text-slate-900 shadow-md">
+                        <i class="fa-solid fa-book-open-reader"></i> <span>1. Ôn tập<span class="hidden sm:inline"> trực quan</span></span>
+                    </button>
+                    <button id="tab-exam" onclick="switchMainMode('exam')" class="px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-base transition flex items-center gap-1.5 sm:gap-2 bg-white/15 hover:bg-white/25 text-white">
+                        <i class="fa-solid fa-pen-to-square"></i> <span>2. Kiểm tra<span class="hidden sm:inline"> (25 Đề)</span></span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Bộ điều chỉnh cỡ chữ cho bé dễ đọc -->
+                    <div class="flex items-center bg-white/15 rounded-xl p-1 border border-white/20" title="Điều chỉnh kích thước chữ">
+                        <span class="text-[11px] font-bold px-1.5 hidden sm:inline text-sky-100"><i class="fa-solid fa-text-height"></i> Cỡ chữ:</span>
+                        <button type="button" onclick="changeFontSize(-1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-white/25 active:bg-white/35 font-black text-xs sm:text-sm flex items-center justify-center transition" title="Giảm cỡ chữ">
+                            A-
+                        </button>
+                        <button type="button" onclick="resetFontSize()" id="font-size-label" class="px-1.5 sm:px-2 h-7 sm:h-8 rounded-lg hover:bg-white/25 font-extrabold text-xs flex items-center justify-center transition" title="Cỡ chữ mặc định (100%)">
+                            100%
+                        </button>
+                        <button type="button" onclick="changeFontSize(1)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-white/25 active:bg-white/35 font-black text-sm sm:text-base flex items-center justify-center transition" title="Tăng cỡ chữ">
+                            A+
+                        </button>
+                    </div>
+
+                    <button onclick="openEmbedModal()" class="px-2.5 sm:px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-600 text-white shadow transition flex items-center gap-1.5" title="Lấy mã nhúng vào Google Sites">
+                        <i class="fa-solid fa-code"></i> <span class="hidden md:inline">Nhúng Google Sites</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- THANH CHỌN MÔN HỌC -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-[96px] sm:top-[104px] lg:top-[68px] z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 md:pb-0" id="subject-bar">
+                <!-- Các nút môn học được render bằng JS -->
+            </div>
+            <div id="review-controls" class="flex items-center gap-2 shrink-0 self-end md:self-auto">
+                <button onclick="toggleAllBlur(true)" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                    <i class="fa-solid fa-eye-slash"></i> Che đáp án<span class="hidden sm:inline"> để tự dò bài</span>
+                </button>
+                <button onclick="toggleAllBlur(false)" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                    <i class="fa-solid fa-eye"></i> Hiện tất cả
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
+        <!-- PHẦN 1: ÔN TẬP TRỰC QUAN -->
+        <section id="section-review" class="space-y-4 sm:space-y-6">
+            <!-- Nội dung bài ôn tập sẽ được render tự động -->
+        </section>
+
+        <!-- PHẦN 2: KIỂM TRA KIẾN THỨC -->
+        <section id="section-exam" class="hidden space-y-4 sm:space-y-6">
+            <!-- Thanh chọn 5 đề của môn hiện tại -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-800" id="exam-subject-title">Đề kiểm tra môn Công nghệ</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Mỗi đề gồm 3 phần: Trắc nghiệm (A, B, C, D) • Tự luận điền từ • Tự luận nhập văn bản</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="exam-set-buttons">
+                    <!-- 5 nút Đề 1 -> Đề 5 -->
+                </div>
+            </div>
+
+            <!-- Bảng kết quả sau khi nộp bài -->
+            <div id="exam-result-banner" class="hidden bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-4 sm:p-6 rounded-2xl shadow-lg">
+                <!-- Hiển thị điểm thang 10 và nhận xét -->
+            </div>
+
+            <!-- Khu vực hiển thị câu hỏi bài kiểm tra -->
+            <div id="exam-questions-container" class="space-y-4 sm:space-y-6">
+                <!-- Render 3 phần câu hỏi -->
+            </div>
+
+            <!-- Nút nộp bài / Làm lại -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-3 pb-8">
+                <button id="btn-submit-exam" onclick="submitExam()" class="w-full sm:w-auto justify-center px-6 sm:px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-base sm:text-lg rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <i class="fa-solid fa-check-circle"></i> NỘP BÀI & XEM GIẢI THÍCH CHI TIẾT
+                </button>
+                <button id="btn-reset-exam" onclick="resetCurrentExam()" class="w-full sm:w-auto justify-center px-6 py-3.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm sm:text-base rounded-2xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Làm lại đề này
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL XUẤT MÃ NHÚNG GOOGLE SITES -->
+    <div id="embed-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                    <i class="fa-brands fa-google text-blue-600"></i> Hướng dẫn nhúng vào Google Sites
+                </h3>
+                <button onclick="closeEmbedModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold shrink-0">✕</button>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 space-y-2">
+                <p><strong>Cách 1 (Khuyên dùng - Nhúng trực tiếp toàn bộ mã nguồn):</strong></p>
+                <ol class="list-decimal list-inside space-y-1 ml-1 sm:ml-2">
+                    <li>Mở trang <strong>Google Sites</strong> của thầy/cô.</li>
+                    <li>Ở menu bên phải, chọn thẻ <strong>Chèn (Insert)</strong> → chọn <strong>Nhúng (Embed)</strong> → chuyển sang tab <strong>Nhúng mã (Embed code)</strong>.</li>
+                    <li>Bấm nút <strong>Sao chép toàn bộ mã HTML</strong> bên dưới và dán vào ô Nhúng mã, sau đó bấm <strong>Tiếp theo → Chèn</strong> và kéo khung rộng toàn màn hình.</li>
+                </ol>
+            </div>
+            <div class="bg-slate-900 text-emerald-400 p-3 rounded-xl text-xs font-mono h-32 sm:h-36 overflow-y-auto" id="embed-code-preview">
+                &lt;!-- Đang chuẩn bị mã nguồn HTML hoàn chỉnh... --&gt;
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-3 pt-2">
+                <span id="copy-status" class="text-xs sm:text-sm font-bold text-emerald-600 hidden">✓ Đã sao chép thành công!</span>
+                <button onclick="copyFullHtmlCode()" class="px-4 sm:px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-copy"></i> Sao chép toàn bộ mã HTML
+                </button>
+                <button onclick="closeEmbedModal()" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm rounded-xl">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THÔNG BÁO TÙY CHỈNH (THAY THẾ ALERT) -->
+    <div id="toast-box" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 bg-slate-800 text-white px-4 sm:px-5 py-3 rounded-2xl shadow-xl font-bold text-xs sm:text-sm hidden items-center justify-center sm:justify-start gap-2 z-50 transition-all">
+        <i class="fa-solid fa-circle-info text-amber-400 shrink-0"></i>
+        <span id="toast-message">Thông báo</span>
+    </div>
+
+    <!-- TOÀN BỘ DỮ LIỆU ĐỀ CƯƠNG & LOGIC XỬ LÝ -->
+    <script>
+        // =========================================================================
+        // 0. CHỨC NĂNG ĐIỀU CHỈNH KÍCH THƯỚC CHỮ (CHO BÉ DỄ ĐỌC)
+        // =========================================================================
+        let currentFontSize = 16; // Mặc định 16px (100%)
+        const MIN_FONT_SIZE = 13;
+        const MAX_FONT_SIZE = 24;
+
+        function applyFontSize(size) {
+            currentFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
+            document.documentElement.style.fontSize = currentFontSize + 'px';
+            const percent = Math.round((currentFontSize / 16) * 100);
+            const label = document.getElementById('font-size-label');
+            if (label) {
+                label.innerText = percent + '%';
+            }
+            try {
+                localStorage.setItem('lop4_ontap_fontsize', currentFontSize);
+            } catch (e) {}
+        }
+
+        function changeFontSize(step) {
+            applyFontSize(currentFontSize + step * 2);
+            const percent = Math.round((currentFontSize / 16) * 100);
+            showToast(`Kích thước chữ hiện tại: ${percent}%`);
+        }
+
+        function resetFontSize() {
+            applyFontSize(16);
+            showToast("Đã đưa kích thước chữ về mặc định (100%).");
+        }
+
+        // Khôi phục cỡ chữ đã chọn trước đó nếu có
+        (function initSavedFontSize() {
+            try {
+                const saved = parseInt(localStorage.getItem('lop4_ontap_fontsize'), 10);
+                if (!isNaN(saved) && saved >= MIN_FONT_SIZE && saved <= MAX_FONT_SIZE) {
+                    applyFontSize(saved);
+                }
+            } catch (e) {}
+        })();
+
+        // =========================================================================
+        // 1. DANH SÁCH MÔN HỌC
+        // =========================================================================
+        const SUBJECTS = [
+            { id: 'congnghe', name: 'Công nghệ', icon: 'fa-seedling', color: 'emerald' },
+            { id: 'khoahoc', name: 'Khoa học', icon: 'fa-flask', color: 'sky' },
+            { id: 'lsdl', name: 'Lịch sử - Địa lí', icon: 'fa-landmark', color: 'amber' },
+            { id: 'tinhoc', name: 'Tin học', icon: 'fa-computer', color: 'indigo' },
+            { id: 'tienganh', name: 'Anh văn (Tiếng Anh)', icon: 'fa-language', color: 'rose' }
+        ];
+
+        let currentSubject = 'congnghe';
+        let currentMode = 'review'; // 'review' | 'exam'
+        let currentExamSet = 0; // 0..4 (Đề 1 -> Đề 5)
+        let isBlurAll = false;
+
+        // =========================================================================
+        // 2. DỮ LIỆU PHẦN 1: ÔN TẬP TRỰC QUAN (100% NỘI DUNG TỪ 3 FILE ĐỀ CƯƠNG)
+        // =========================================================================
+        const REVIEW_DATA = {
+            congnghe: [
+                {
+                    title: "BÀI 1: LỢI ÍCH CỦA HOA, CÂY CẢNH ĐỐI VỚI ĐỜI SỐNG",
+                    badge: "Môn Công nghệ • Bài 1",
+                    color: "emerald",
+                    blocks: [
+                        {
+                            heading: "1. Lợi ích của hoa và cây cảnh",
+                            items: [
+                                "Mang lại nhiều lợi ích cho đời sống và môi trường học tập: <strong>trang trí cảnh quan, làm sạch không khí, giúp thư giãn, làm mĩ phẩm, dược liệu...</strong>"
+                            ]
+                        },
+                        {
+                            heading: "2. Một số loại cây có khả năng làm sạch không khí",
+                            items: [
+                                "<strong>Cây lưỡi hổ, cây phát lộc, cây lan ý, cây vạn niên thanh...</strong>"
+                            ]
+                        },
+                        {
+                            heading: "3. Những địa điểm công cộng cần trồng và chăm sóc hoa, cây cảnh",
+                            items: [
+                                "Góp phần làm đẹp môi trường tại: <strong>công viên, đường phố, trung tâm thương mại, bệnh viện...</strong>"
+                            ]
+                        },
+                        {
+                            heading: "4. Những việc làm cụ thể để chăm sóc và bảo vệ hoa, cây cảnh ở trường hoặc ở nhà",
+                            items: [
+                                "Nhắc nhở bạn không bẻ cành, hái hoa.",
+                                "Nhặt rác quanh bồn hoa.",
+                                "Tưới nước, nhổ cỏ, bắt sâu.",
+                                "Tưới nước vừa đủ, phù hợp với từng loại cây.",
+                                "Đặt cây ở nơi có ánh sáng thích hợp.",
+                                "Bón phân định kì với lượng vừa đủ."
+                            ]
+                        },
+                        {
+                            heading: "5. Cách lựa chọn cây xanh phù hợp để trưng bày trong lớp học",
+                            items: [
+                                "Chọn cây có <strong>kích thước vừa phải</strong>, phù hợp với diện tích lớp học.",
+                                "Chọn cây <strong>dễ trồng, dễ chăm sóc</strong>, phù hợp với điều kiện ánh sáng trong lớp.",
+                                "Ưu tiên cây <strong>không có gai, không có độc tố</strong>, không gây nguy hiểm cho học sinh."
+                            ]
+                        },
+                        {
+                            heading: "6. Một số biện pháp chăm sóc để cây xanh trong lớp học phát triển tốt",
+                            items: [
+                                "Tưới nước vừa đủ, phù hợp với từng loại cây.",
+                                "Đặt cây ở nơi có ánh sáng thích hợp.",
+                                "Bón phân định kì với lượng vừa đủ.",
+                                "Thường xuyên nhặt lá vàng, lá úa và cắt tỉa cành khô.",
+                                "Kiểm tra, phòng trừ sâu bệnh và vệ sinh chậu cây."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 3: VẬT LIỆU, DỤNG CỤ TRỒNG HOA VÀ CÂY CẢNH",
+                    badge: "Môn Công nghệ • Bài 3",
+                    color: "emerald",
+                    blocks: [
+                        {
+                            heading: "1. Các loại chậu dùng để trồng hoa, cây cảnh",
+                            items: ["<strong>Chậu nhựa, chậu thủy tinh, chậu gốm, sứ, chậu xi măng...</strong>"]
+                        },
+                        {
+                            heading: "2. Đặc điểm của chậu bằng nhựa",
+                            items: ["<strong>Nhẹ, bền, nhiều màu sắc và kiểu dáng, giá thành thấp, nhưng lại không thân thiện với môi trường.</strong>"]
+                        },
+                        {
+                            heading: "3. Các loại giá thể trồng hoa",
+                            items: ["<strong>Mùn cưa, xơ dừa, trấu hun, than bùn, hỗn hợp...</strong>"]
+                        },
+                        {
+                            heading: "4. Dụng cụ tưới nước cho cây mới trồng trong chậu",
+                            items: ["Để bảo vệ rễ cây và tránh làm xáo trộn giá thể, ta nên: <strong>dùng bình tưới có vòi hoa sen để tưới nhẹ nhàng.</strong>"]
+                        },
+                        {
+                            heading: "5. Dụng cụ để xúc giá thể vào chậu",
+                            items: ["Dùng <strong>xẻng nhỏ</strong> để xúc giá thể vào chậu khi trồng cây."]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 4: GIEO HẠT HOA, CÂY CẢNH TRONG CHẬU",
+                    badge: "Môn Công nghệ • Bài 4",
+                    color: "emerald",
+                    diagram: ["Bước 1: Chuẩn bị vật liệu, vật dụng và dụng cụ", "Bước 2: Cho giá thể vào chậu", "Bước 3: Gieo hạt", "Bước 4: Tưới nước"],
+                    blocks: [
+                        {
+                            heading: "2. Chuẩn bị trước khi gieo hạt",
+                            items: ["Cần chuẩn bị: <strong>hạt giống, chậu, giá thể và dụng cụ.</strong>"]
+                        },
+                        {
+                            heading: "3. Lưu ý khi gieo hạt hoa, cây cảnh trong chậu",
+                            items: ["Đảm bảo <strong>an toàn lao động và vệ sinh môi trường</strong> trong quá trình gieo hạt. Thu dọn dụng cụ và vệ sinh sạch sẽ sau khi gieo hạt hoa và cây cảnh."]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 5: TRỒNG HOA, CÂY CẢNH TRONG CHẬU",
+                    badge: "Môn Công nghệ • Bài 5",
+                    color: "emerald",
+                    diagram: [
+                        "Bước 1: Chuẩn bị vật liệu, vật dụng và dụng cụ",
+                        "Bước 2: Đậy bớt lỗ thoát nước",
+                        "Bước 3: Cho giá thể vào chậu",
+                        "Bước 4: Trồng cây",
+                        "Bước 5: Tưới nước"
+                    ],
+                    blocks: [
+                        {
+                            heading: "Điểm khác biệt quan trọng so với gieo hạt",
+                            items: ["Ở quy trình trồng cây trong chậu có thêm <strong>Bước 2: Đậy bớt lỗ thoát nước</strong> (để giữ giá thể không trôi ra ngoài nhưng vẫn thoát được nước thừa)."]
+                        }
+                    ]
+                }
+            ],
+            khoahoc: [
+                {
+                    title: "BÀI 1: TÍNH CHẤT CỦA NƯỚC VÀ NƯỚC VỚI CUỘC SỐNG",
+                    badge: "Môn Khoa học • Bài 1",
+                    color: "sky",
+                    blocks: [
+                        {
+                            heading: "1. Một số tính chất của nước",
+                            items: [
+                                "<strong>Trong suốt, không màu, không mùi, không vị, không có hình dạng nhất định.</strong>",
+                                "Nước <strong>thấm qua một số vật</strong> (vải, giấy) và <strong>hòa tan một số chất</strong> (đường, muối ăn...).",
+                                "Nước <strong>chảy từ cao xuống thấp, lan ra khắp mọi phía.</strong>"
+                            ]
+                        },
+                        {
+                            heading: "2. Vai trò của nước",
+                            items: [
+                                "Giúp con người <strong>duy trì sự sống</strong>.",
+                                "Phục vụ đời sống hằng ngày như <strong>nấu ăn, tắm gội, tưới cây...</strong>",
+                                "Sử dụng trong các hoạt động <strong>sản xuất nông nghiệp, công nghiệp và dịch vụ.</strong>"
+                            ]
+                        },
+                        {
+                            heading: "3. Ví dụ về vận dụng tính chất của nước",
+                            items: [
+                                "<strong>Lấy khăn để lau nước đổ ra bàn</strong> (vận dụng tính chất thấm qua vải).",
+                                "<strong>Mái nhà dốc để nước mưa chảy xuống</strong> (vận dụng tính chất chảy từ cao xuống thấp)."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 2: SỰ CHUYỂN THỂ CỦA NƯỚC VÀ VÒNG TUẦN HOÀN CỦA NƯỚC TRONG TỰ NHIÊN",
+                    badge: "Môn Khoa học • Bài 2",
+                    color: "sky",
+                    diagram: [
+                        "Nước đá (Thể rắn)",
+                        "[Nóng chảy] ➔ Nước lỏng (Thể lỏng)",
+                        "[Bay hơi] ➔ Hơi nước (Thể khí)",
+                        "[Ngưng tụ] ➔ Nước lỏng"
+                    ],
+                    blocks: [
+                        {
+                            heading: "1. Ví dụ về sự chuyển thể của nước",
+                            items: [
+                                "Nước có thể <strong>bay hơi</strong> khi gặp nhiệt độ cao.",
+                                "Khi đun canh, hơi nước đọng thành những giọt nước ở mặt dưới nắp nồi. Đó là hiện tượng: <strong>ngưng tụ</strong>.",
+                                "Khi để một đĩa nước đá ra ngoài không khí ở nhiệt độ phòng, đá tan chảy thành nước lỏng. Đó là hiện tượng: <strong>nóng chảy</strong>."
+                            ]
+                        },
+                        {
+                            heading: "3. Những ứng dụng dựa vào kiến thức về sự bay hơi của nước trong cuộc sống",
+                            items: [
+                                "Khi vừa gội đầu xong, tóc vẫn còn ướt: <strong>Dùng máy sấy tóc để làm tóc khô nhanh hơn hoặc dùng quạt để tóc nhanh khô.</strong>",
+                                "<strong>Phơi áo quần.</strong>",
+                                "<strong>Làm muối biển...</strong>"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 6: GIÓ, BÃO VÀ PHÒNG CHỐNG BÃO",
+                    badge: "Môn Khoa học • Bài 6",
+                    color: "sky",
+                    blocks: [
+                        {
+                            heading: "1. Nguyên nhân gây ra gió & Khái niệm bão",
+                            items: [
+                                "Nguyên nhân gây ra gió: <strong>Không khí chuyển động tạo thành gió.</strong>",
+                                "Gió từ <strong>cấp 8 trở lên</strong> theo thang cấp gió của nước ta được gọi là: <strong>bão</strong>."
+                            ]
+                        },
+                        {
+                            heading: "3. Những việc cần làm để phòng tránh, hạn chế thiệt hại do bão",
+                            items: [
+                                "Theo dõi bản tin dự báo thời tiết.",
+                                "Gia cố nhà cửa.",
+                                "Dự trữ thức ăn, nước uống và thuốc men.",
+                                "Cưa bớt cành cây to.",
+                                "Neo đậu tàu thuyền.",
+                                "Ngắt các thiết bị điện."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 11: ÂM THANH TRONG CUỘC SỐNG",
+                    badge: "Môn Khoa học • Bài 11",
+                    color: "sky",
+                    blocks: [
+                        {
+                            heading: "1 - 3. Nguyên nhân phát ra âm thanh & Đàn ghi-ta",
+                            items: [
+                                "Nguyên nhân phát ra âm thanh: <strong>Âm thanh phát ra khi các vật rung động.</strong>",
+                                "Bộ phận của đàn ghi-ta giúp phát ra âm thanh khi gảy: <strong>dây đàn</strong>.",
+                                "Khi dùng tay gảy vào dây đàn ghi-ta, em nghe thấy âm thanh phát ra là do: <strong>dây đàn ghi-ta rung động phát ra âm thanh.</strong>"
+                            ]
+                        },
+                        {
+                            heading: "4. Vai trò của âm thanh",
+                            items: ["Nhờ có âm thanh mà chúng ta có thể <strong>học tập, trò chuyện, thưởng thức âm nhạc, báo hiệu nguy hiểm...</strong>"]
+                        },
+                        {
+                            heading: "5. Tác hại của tiếng ồn",
+                            items: [
+                                "Tiếng ồn kéo dài và vượt quá mức chịu đựng gây <strong>đau đầu, mất ngủ, chóng mặt và tổn hại màng nhĩ.</strong>",
+                                "Tiếng ồn ảnh hưởng đến sức khỏe và đời sống của con người."
+                            ]
+                        },
+                        {
+                            heading: "6. Biện pháp phòng tránh, giảm tác hại của tiếng ồn",
+                            items: [
+                                "Đóng cửa.",
+                                "Mang chụp tai, nút bịt tai.",
+                                "Di chuyển ra xa nguồn âm.",
+                                "Đi nhẹ, nói khẽ nơi công cộng.",
+                                "Không bấm còi xe bừa bãi gần trường học, bệnh viện."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 12: NHIỆT ĐỘ VÀ SỰ TRUYỀN NHIỆT",
+                    badge: "Môn Khoa học • Bài 12",
+                    color: "sky",
+                    blocks: [
+                        {
+                            heading: "1. Đặc điểm về nhiệt độ và sự truyền nhiệt",
+                            items: [
+                                "Vật nóng hơn có <strong>nhiệt độ cao hơn</strong>, vật lạnh hơn có <strong>nhiệt độ thấp hơn</strong>.",
+                                "<strong>Nhiệt truyền từ vật nóng hơn sang vật lạnh hơn.</strong>"
+                            ]
+                        },
+                        {
+                            heading: "2. Hiện tượng chiếc thìa kim loại trong bát canh nóng",
+                            items: ["Khi để một chiếc thìa bằng kim loại vào bát canh vừa mới nấu, một lúc sau, khi cầm vào cán thìa, ta cảm thấy nóng chứng tỏ: <strong>nhiệt truyền từ canh nóng qua thìa kim loại đến cán thìa.</strong>"]
+                        },
+                        {
+                            heading: "3. Cách múc canh nóng an toàn để không bị bỏng",
+                            items: [
+                                "Dùng <strong>khăn khô hoặc miếng lót cách nhiệt</strong> để cầm cán thìa.",
+                                "Sử dụng thìa có <strong>cán bằng gỗ hoặc nhựa</strong>.",
+                                "Chọn thìa có phần cán được bọc bằng <strong>vật liệu cách nhiệt</strong>.",
+                                "<em>Dụng cụ đo nhiệt độ:</em> <strong>Nhiệt kế đo nhiệt độ cơ thể</strong>; <strong>Nhiệt kế đo nhiệt độ không khí</strong>."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "BÀI 16: ĐỘNG VẬT CẦN GÌ ĐỂ SỐNG?",
+                    badge: "Môn Khoa học • Bài 16",
+                    color: "sky",
+                    blocks: [
+                        {
+                            heading: "1. Các yếu tố cần cho sự sống và phát triển của động vật",
+                            items: [
+                                "Động vật cần <strong>ánh sáng, không khí, nước, thức ăn và nhiệt độ môi trường thích hợp</strong> để sống và phát triển.",
+                                "Trong quá trình sống, động vật sử dụng thức ăn chủ yếu từ <strong>thực vật hoặc động vật khác</strong> để tổng hợp thành các chất dinh dưỡng cho cơ thể."
+                            ]
+                        },
+                        {
+                            heading: "2. Ví dụ động vật cần nhiệt độ môi trường thích hợp",
+                            items: ["<strong>Gấu Bắc Cực ngủ đông</strong>, <strong>thỏ chui vào hang tránh nắng nóng</strong>."]
+                        },
+                        {
+                            heading: "3. Chuẩn bị khi mang theo thú cưng đi du lịch",
+                            items: [
+                                "Lồng phải có các <strong>lỗ thông khí</strong>.",
+                                "Chuẩn bị <strong>thức ăn, nước uống đầy đủ</strong>.",
+                                "Chuẩn bị <strong>lót chuồng thấm hút và giữ ấm</strong>."
+                            ]
+                        },
+                        {
+                            heading: "4. Bảo vệ vật nuôi khi trời rét đậm, rét hại",
+                            items: [
+                                "Làm chuồng trại kín gió, che chắn cẩn thận.",
+                                "Không chăn thả vật nuôi ra ngoài trời.",
+                                "Dùng các biện pháp sưởi ấm cho vật nuôi.",
+                                "Cung cấp đầy đủ thức ăn và nước uống.",
+                                "Giữ chuồng trại sạch sẽ, khô ráo."
+                            ]
+                        }
+                    ]
+                }
+            ],
+            lsdl: [
+                {
+                    title: "CHỦ ĐỀ 1: THỜI HÙNG VƯƠNG & THĂNG LONG - HÀ NỘI (CÂU 1, 3, 6, 7, 9, 12, 20, 21, 22)",
+                    badge: "Lịch sử - Địa lí • Lịch sử",
+                    color: "amber",
+                    blocks: [
+                        {
+                            heading: "Lễ giỗ Tổ Hùng Vương (Câu 1, 3, 9)",
+                            items: [
+                                "Thể hiện truyền thống: <strong>Uống nước nhớ nguồn</strong> của dân tộc Việt Nam.",
+                                "Thời gian tổ chức hằng năm: <strong>Ngày 10 tháng Ba (âm lịch)</strong>.",
+                                "Ý nghĩa: Lễ giỗ Tổ Hùng Vương là ngày lễ lớn của dân tộc Việt Nam, nhằm <strong>tôn vinh công lao dựng nước của các Vua Hùng</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Các truyền thuyết thời Hùng Vương (Câu 6, 12)",
+                            items: [
+                                "Tên các truyền thuyết: <strong>Con Rồng cháu Tiên; Bánh chưng, bánh giầy; Sơn Tinh, Thủy Tinh; Thánh Gióng.</strong>",
+                                "<strong>Sơn Tinh, Thủy Tinh</strong> ➔ Đề cập đến việc <strong>chống thiên tai, lũ lụt</strong>.",
+                                "<strong>Bánh chưng, bánh giầy</strong> ➔ <strong>Tôn vinh giá trị của lao động và hạt gạo</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Thăng Long – Hà Nội & Các sự kiện lịch sử (Câu 7, 20, 21, 22)",
+                            items: [
+                                "Một số tên gọi khác của Thăng Long – Hà Nội: <strong>Đông Đô, Đông Kinh...</strong>",
+                                "Sự kiện dời đô: <strong>Năm 1010, vua Lý Thái Tổ</strong> đã quyết định dời đô từ <strong>Hoa Lư (Ninh Bình)</strong> về thành <strong>Đại La (thành phố Hà Nội)</strong>. Ý nghĩa: <strong>mong muốn đất nước phát triển bền vững, phồn thịnh lâu dài.</strong>",
+                                "Các sự kiện lịch sử nổi bật của Hà Nội: <strong>Cuộc chiến đấu chống Pháp bảo vệ thành Hà Nội dưới sự lãnh đạo của Hoàng Diệu; Bác Hồ đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình; trận \"Điện Biên Phủ trên không\"...</strong>"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "CHỦ ĐỀ 2: VÙNG TRUNG DU VÀ MIỀN NÚI PHÍA BẮC (CÂU 2, 8, 10, 11, 15, 18)",
+                    badge: "Lịch sử - Địa lí • Địa lí miền núi",
+                    color: "amber",
+                    blocks: [
+                        {
+                            heading: "Đặc điểm tự nhiên & Tài nguyên (Câu 2, 8, 10)",
+                            items: [
+                                "Đỉnh núi cao nhất nước ta: <strong>Đỉnh núi Phan-xi-păng</strong>.",
+                                "Phần lớn địa hình ở vùng Trung du và miền núi phía Bắc là: <strong>Đồi núi</strong>.",
+                                "Khả năng phát triển thủy điện vì: <strong>vùng có nhiều sông lớn và nhiều thác ghềnh</strong>.",
+                                "Các loại khoáng sản chủ yếu là: <strong>sắt, a-pa-tít, đá vôi...</strong>"
+                            ]
+                        },
+                        {
+                            heading: "Ảnh hưởng của điều kiện tự nhiên & Thiên tai (Câu 11, 18)",
+                            items: [
+                                "Địa hình bị chia cắt ➔ <strong>Gây trở ngại cho giao thông, đi lại của người dân.</strong>",
+                                "Các thiên tai thường xảy ra: <strong>Lũ quét, sạt lở đất, sương muối, rét đậm, rét hại</strong> ➔ <strong>Gây thiệt hại về người và tài sản.</strong>"
+                            ]
+                        },
+                        {
+                            heading: "Biện pháp bảo vệ thiên nhiên và phòng, chống thiên tai (Câu 15)",
+                            items: [
+                                "Trồng rừng và bảo vệ rừng.",
+                                "Xây dựng các công trình thủy lợi.",
+                                "Di chuyển người dân khỏi nơi có nguy cơ xảy ra thiên tai.",
+                                "Sử dụng tiết kiệm và hiệu quả tài nguyên thiên nhiên.",
+                                "Giáo dục ý thức bảo vệ tài nguyên thiên nhiên và phòng, chống thiên tai."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "CHỦ ĐỀ 3: VÙNG ĐỒNG BẰNG BẮC BỘ (CÂU 4, 5, 14, 17, 19, 23)",
+                    badge: "Lịch sử - Địa lí • Đồng bằng Bắc Bộ",
+                    color: "amber",
+                    diagram: ["1. Tạo hình từ đất sét", "2. Phơi, sấy", "3. Nung", "4. Tráng men"],
+                    blocks: [
+                        {
+                            heading: "Dân cư & Hoạt động trồng lúa nước (Câu 4, 14, 19, 23)",
+                            items: [
+                                "Dân cư: <strong>Nơi có dân cư đông đúc</strong>; người dân chủ yếu là <strong>người Kinh</strong>.",
+                                "<strong>Trồng lúa nước</strong> là hoạt động sản xuất nông nghiệp truyền thống ở vùng Đồng bằng Bắc Bộ.",
+                                "Điều kiện thuận lợi để phát triển trồng lúa nước: <strong>Đất phù sa màu mỡ, nguồn nước dồi dào, người dân giàu kinh nghiệm sản xuất.</strong>"
+                            ]
+                        },
+                        {
+                            heading: "Nghề thủ công truyền thống & Cách giữ gìn (Câu 5, 17)",
+                            items: [
+                                "Một số nghề thủ công truyền thống: <strong>Nghề làm gốm sứ, đúc đồng, thêu, ren...</strong>",
+                                "Hành động giữ gìn và lan tỏa nét đẹp sản phẩm thủ công: <strong>Trân trọng, giữ gìn và sử dụng các sản phẩm thủ công truyền thống; Giới thiệu, quảng bá với bạn bè, người thân; Tìm hiểu lịch sử, ý nghĩa làng nghề và tham gia trải nghiệm làm sản phẩm khi có dịp.</strong>"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "CHỦ ĐỀ 4: ĐỊA PHƯƠNG EM (TP. HỒ CHÍ MINH) & MÔI TRƯỜNG (CÂU 13, 16)",
+                    badge: "Lịch sử - Địa lí • Địa phương",
+                    color: "amber",
+                    blocks: [
+                        {
+                            heading: "1. Hiện trạng & Bảo vệ môi trường ở địa phương (Câu 13)",
+                            items: [
+                                "Hiện trạng môi trường ở địa phương: <strong>Ô nhiễm không khí, ô nhiễm tiếng ồn, ô nhiễm nguồn nước, ô nhiễm rác thải...</strong>",
+                                "Hành động bảo vệ môi trường của bản thân và gia đình: <strong>Không đốt rác bừa bãi; bỏ rác đúng nơi quy định; trồng và bảo vệ cây xanh; hạn chế sử dụng các phương tiện giao thông cá nhân chạy bằng xăng dầu...</strong>"
+                            ]
+                        },
+                        {
+                            heading: "2. Địa danh du lịch nổi tiếng ở Thành phố Hồ Chí Minh (Câu 16)",
+                            items: [
+                                "<strong>Khu du lịch Suối Tiên, Địa đạo Củ Chi, Bãi biển Vũng Tàu, Khu du lịch Đại Nam, Bến Nhà Rồng, Dinh Độc Lập...</strong>"
+                            ]
+                        }
+                    ]
+                }
+            ],
+            tinhoc: [
+                {
+                    title: "PHẦN LÝ THUYẾT: BÀI 1 ĐẾN BÀI 4 (12 CÂU TRẮC NGHIỆM TRỌNG TÂM)",
+                    badge: "Tin học • Kết nối tri thức",
+                    color: "indigo",
+                    blocks: [
+                        {
+                            heading: "Bài 1: Phần cứng và phần mềm máy tính",
+                            items: [
+                                "<strong>Phần cứng máy tính</strong> là: Các bộ phận có thể <strong>nhìn thấy, cầm nắm được</strong> (như bàn phím, chuột, màn hình, máy in...).",
+                                "<strong>Phần mềm</strong> ví dụ: <strong>PowerPoint</strong> (Word, Unikey, Kiran's Typing Tutor...).",
+                                "Bộ phận thường dùng để nhập văn bản: <strong>Bàn phím</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Bài 2: Gõ bàn phím đúng cách",
+                            items: [
+                                "<strong>Hàng phím cơ sở</strong> là hàng phím có: <strong>Các phím đặt ngón tay làm mốc</strong>.",
+                                "Hai phím có gờ giúp định vị thường là: <strong>F và J</strong>.",
+                                "Hàng phím chứa các phím <strong>Q, W, E, R</strong> là: <strong>Hàng phím trên</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Bài 3: Thông tin trên trang web",
+                            items: [
+                                "Trang web có thể chứa những dạng thông tin: <strong>Văn bản, hình ảnh, âm thanh, video và siêu liên kết</strong>.",
+                                "<strong>Địa chỉ trang web</strong> giúp: <strong>Xác định và truy cập trang web</strong>.",
+                                "Các trang trong cùng một website thường có điểm chung: <strong>Thuộc cùng một website và có liên kết với nhau</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Bài 4: Tìm kiếm thông tin trên Internet",
+                            items: [
+                                "Để tìm thông tin trên Internet, em có thể dùng: <strong>Công cụ tìm kiếm</strong>.",
+                                "<strong>Từ khóa tìm kiếm</strong> nên: <strong>Ngắn gọn và liên quan đến nội dung cần tìm</strong>.",
+                                "Muốn tìm hiểu về cách làm chiếc lồng đèn trung thu, từ khóa phù hợp nhất là: <strong>\"Cách làm lồng đèn trung thu\"</strong>."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "PHẦN LÝ THUYẾT: BÀI 5 ĐẾN BÀI 8 (12 CÂU TRẮC NGHIỆM TRỌNG TÂM)",
+                    badge: "Tin học • Kết nối tri thức",
+                    color: "indigo",
+                    blocks: [
+                        {
+                            heading: "Bài 5: Thao tác với tệp và thư mục",
+                            items: [
+                                "<strong>Tệp (file)</strong> dùng để: <strong>Lưu trữ thông tin/dữ liệu</strong>.",
+                                "<strong>Thư mục</strong> dùng để: <strong>Chứa và sắp xếp tệp, thư mục con</strong>.",
+                                "Thao tác <strong>đổi tên tệp</strong> có tác dụng: <strong>Thay đổi tên gọi của tệp</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Bài 6: Sử dụng phần mềm khi được phép",
+                            items: [
+                                "Khi muốn cài đặt hoặc sử dụng phần mềm mới, em cần: <strong>Được cha mẹ/giáo viên hoặc người có trách nhiệm cho phép</strong>.",
+                                "<strong>Phần mềm có bản quyền</strong> là phần mềm: <strong>Được chủ sở hữu bảo vệ quyền sử dụng theo quy định</strong>.",
+                                "Trong các phần mềm (Word, Unikey, Kiran's Typing Tutor, Kids Games Learning), phần mềm <strong>không miễn phí</strong> là: <strong>Word</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Bài 7: Tạo bài trình chiếu",
+                            items: [
+                                "<strong>Phần mềm trình chiếu</strong> dùng để: <strong>Tạo và trình bày nội dung theo các trang chiếu</strong>.",
+                                "Biểu tượng đặc trưng của phần mềm trình chiếu Microsoft PowerPoint là: <strong>Chữ P màu cam</strong>.",
+                                "Để thêm trang chiếu mới, trong thẻ <strong>Home</strong> em sử dụng lệnh: <strong>New Slide</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Bài 8: Định dạng văn bản trên trang chiếu",
+                            items: [
+                                "Định dạng văn bản có thể thay đổi: <strong>Phông chữ, cỡ chữ, màu chữ</strong>.",
+                                "Muốn làm <strong>chữ đậm</strong>, em dùng nút lệnh: <strong>B</strong>.",
+                                "Để đổi màu chữ của tiêu đề sang màu đỏ, em dùng công cụ trong nhóm lệnh Font là: <strong>Nút lệnh Font Color</strong>."
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "PHẦN THỰC HÀNH TRỰC QUAN (4 BÀI THỰC HÀNH BÀI 2, 5, 7, 8)",
+                    badge: "Tin học • Hướng dẫn thực hành",
+                    color: "indigo",
+                    blocks: [
+                        {
+                            heading: "Thực hành Bài 2: Luyện gõ bàn phím",
+                            items: ["Mở phần mềm luyện gõ <strong>Kirans Typing Tutor</strong>. Luyện gõ các phím ở hàng cơ sở (A S D F G H J K L ;) và hàng trên (Q W E R T Y U I O P); sau đó gõ đoạn văn ngắn 30–40 từ."]
+                        },
+                        {
+                            heading: "Thực hành Bài 5: Tạo cây thư mục chuẩn",
+                            items: [
+                                "Trong ổ đĩa <strong>D:\\</strong> tạo thư mục gốc: <strong>Họ và tên_Lớp</strong> (VD: <em>Nguyễn Văn A_4.1</em>).",
+                                "Bên trong tạo 2 thư mục con: <strong>Môn Toán</strong> và <strong>Môn Tin Học</strong>.",
+                                "Bên trong thư mục <em>Môn Toán</em> tạo thư mục con: <strong>Bài tập 1</strong>."
+                            ]
+                        },
+                        {
+                            heading: "Thực hành Bài 7 & Bài 8: Tạo & Định dạng bài trình chiếu 'Cảnh đẹp quê hương'",
+                            items: [
+                                "Tạo 2 trang chiếu, lưu tệp tên: <strong>HoTen_Lop4.pptx</strong>.",
+                                "<strong>Slide 1 (Trang tiêu đề):</strong> Tiêu đề <em>\"CẢNH ĐẸP QUÊ HƯƠNG\"</em> (Font: Times New Roman, cỡ <strong>50</strong>, màu <strong>xanh lá</strong>). Nội dung Họ tên, Lớp, Trường (Font: Times New Roman, cỡ <strong>20</strong>, màu <strong>xanh dương</strong>).",
+                                "<strong>Slide 2 (Trang hình ảnh):</strong> Tiêu đề <em>\"Một số cảnh đẹp\"</em> (Times New Roman, cỡ 50, màu xanh lá). Danh sách dấu đầu dòng <strong>Star Bullets</strong> màu <strong>đỏ</strong> cỡ 20 (<em>Nhà thờ Đức Bà Sài Gòn, Dinh Độc Lập, Bến Bạch Đằng, Chợ Bến Thành</em>) và chèn hình ảnh từ <strong>Desktop\\Ảnh</strong>."
+                            ]
+                        }
+                    ]
+                }
+            ],
+            tienganh: [
+                {
+                    title: "TỪ VỰNG TRỌNG TÂM: UNIT 1 ĐẾN UNIT 5 (BẤM LOA ĐỂ NGHE PHÁT ÂM)",
+                    badge: "Tiếng Anh 4 • Global Success",
+                    color: "rose",
+                    vocabGroups: [
+                        {
+                            unit: "Unit 1: My friends (Quốc gia)",
+                            words: [
+                                { en: "America", vi: "Nước Mĩ" }, { en: "Australia", vi: "Nước Úc" },
+                                { en: "Britain", vi: "Nước Anh" }, { en: "Japan", vi: "Nước Nhật Bản" },
+                                { en: "Malaysia", vi: "Nước Ma-lai-xi-a" }, { en: "Singapore", vi: "Nước Xinh-ga-po" },
+                                { en: "Thailand", vi: "Nước Thái Lan" }, { en: "Viet Nam", vi: "Nước Việt Nam" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 2: Time and daily routines (Thời gian & Hoạt động)",
+                            words: [
+                                { en: "get up", vi: "thức dậy" }, { en: "have breakfast", vi: "ăn sáng" },
+                                { en: "go to school", vi: "đi học" }, { en: "go to bed", vi: "đi ngủ" },
+                                { en: "o'clock", vi: "giờ đúng" }, { en: "fifteen", vi: "mười lăm (15)" },
+                                { en: "thirty", vi: "ba mươi (30)" }, { en: "forty-five", vi: "bốn mươi lăm (45)" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 3: My week (Các thứ & Hoạt động)",
+                            words: [
+                                { en: "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday", vi: "Thứ 2 đến Chủ nhật" },
+                                { en: "today", vi: "hôm nay" }, { en: "weekend", vi: "cuối tuần" },
+                                { en: "do housework", vi: "làm việc nhà" }, { en: "listen to music", vi: "nghe nhạc" },
+                                { en: "study at school", vi: "học ở trường" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 4: My birthday party (Tháng & Đồ ăn thức uống)",
+                            words: [
+                                { en: "January, February, March, April, May", vi: "Tháng 1 đến Tháng 5" },
+                                { en: "chips", vi: "khoai tây chiên" }, { en: "grapes", vi: "quả nho" },
+                                { en: "birthday party", vi: "tiệc sinh nhật" }, { en: "jam", vi: "mứt" },
+                                { en: "juice", vi: "nước ép hoa quả" }, { en: "lemonade", vi: "nước chanh" },
+                                { en: "water", vi: "nước lọc" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 5: Things we can do (Khả năng hoạt động)",
+                            words: [
+                                { en: "cook", vi: "nấu ăn" }, { en: "draw", vi: "vẽ" },
+                                { en: "play the guitar", vi: "chơi đàn ghi ta" }, { en: "play the piano", vi: "chơi đàn piano" },
+                                { en: "ride a bike", vi: "đạp xe đạp" }, { en: "ride a horse", vi: "cưỡi ngựa" },
+                                { en: "roller skate", vi: "trượt patin" }, { en: "swim", vi: "bơi lội" }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "TỪ VỰNG TRỌNG TÂM: UNIT 6 ĐẾN UNIT 9 & QUY TẮC GIỚI TỪ (IN / ON / AT)",
+                    badge: "Tiếng Anh 4 • Global Success",
+                    color: "rose",
+                    vocabGroups: [
+                        {
+                            unit: "Unit 6: Our school facilities (Địa điểm & Cơ sở vật chất)",
+                            words: [
+                                { en: "city", vi: "thành phố" }, { en: "mountains", vi: "vùng núi" },
+                                { en: "town", vi: "thị trấn" }, { en: "village", vi: "ngôi làng" },
+                                { en: "building", vi: "tòa nhà" }, { en: "computer room", vi: "phòng máy tính" },
+                                { en: "garden", vi: "khu vườn" }, { en: "playground", vi: "sân chơi" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 7: Our timetables (Các môn học)",
+                            words: [
+                                { en: "art", vi: "môn Mĩ thuật" }, { en: "English", vi: "môn Tiếng Anh" },
+                                { en: "history and geography", vi: "Lịch sử và Địa lí" }, { en: "maths", vi: "môn Toán" },
+                                { en: "music", vi: "môn Âm nhạc" }, { en: "science", vi: "môn Khoa học" },
+                                { en: "Vietnamese", vi: "môn Tiếng Việt" }, { en: "timetable", vi: "thời khóa biểu" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 8: My favourite subjects (Môn yêu thích & Nghề nghiệp)",
+                            words: [
+                                { en: "IT", vi: "môn Tin học" }, { en: "PE", vi: "môn Thể dục" },
+                                { en: "maths teacher", vi: "giáo viên dạy Toán" }, { en: "painter", vi: "họa sĩ" },
+                                { en: "singer", vi: "ca sĩ" }, { en: "English teacher", vi: "giáo viên tiếng Anh" }
+                            ]
+                        },
+                        {
+                            unit: "Unit 9: Our sports day (Tháng 6 - 12 & Ngày hội thể thao)",
+                            words: [
+                                { en: "June, July, August, September, October, November, December", vi: "Tháng 6 đến Tháng 12" },
+                                { en: "sports day", vi: "ngày hội thể thao" }
+                            ]
+                        }
+                    ],
+                    blocks: [
+                        {
+                            heading: "Quy tắc ghi nhớ giới từ: IN / ON / AT",
+                            items: [
+                                "<strong>IN + Tháng</strong> (Ví dụ: <em>in May, in November...</em>)",
+                                "<strong>ON + Thứ trong tuần</strong> (Ví dụ: <em>on Tuesday, on Fridays...</em>)",
+                                "<strong>AT + Giờ</strong> (Ví dụ: <em>at 6 o'clock, at six fifteen...</em>)"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: "CẤU TRÚC CÂU TRỌNG TÂM TỪ UNIT 1 ĐẾN UNIT 9 (BẤM LOA ĐỂ LUYỆN NGHE)",
+                    badge: "Tiếng Anh 4 • Mẫu câu giao tiếp",
+                    color: "rose",
+                    sentences: [
+                        { en: "Where are you from? - I'm from Australia.", vi: "Bạn đến từ đâu? - Mình đến từ nước Úc." },
+                        { en: "Where's he / she from? - He's / She's from Japan.", vi: "Anh ấy / Cô ấy đến từ đâu? - Anh ấy / Cô ấy đến từ Nhật Bản." },
+                        { en: "What time is it? - It's six fifteen (6:15).", vi: "Mấy giờ rồi? - Bây giờ là 6 giờ 15 phút." },
+                        { en: "What time do you get up? - I get up at six o'clock.", vi: "Bạn thức dậy lúc mấy giờ? - Mình thức dậy lúc 6 giờ đúng." },
+                        { en: "What day is it today? - It's Monday.", vi: "Hôm nay là thứ mấy? - Hôm nay là thứ Hai." },
+                        { en: "What do you do on Fridays? - I study at school.", vi: "Bạn làm gì vào những ngày thứ Sáu? - Mình học ở trường." },
+                        { en: "When's your birthday? - It's in May.", vi: "Sinh nhật của bạn vào khi nào? - Vào tháng Năm." },
+                        { en: "What do you want to eat / drink? - I want some chips / juice.", vi: "Bạn muốn ăn / uống gì? - Mình muốn một ít khoai tây chiên / nước ép." },
+                        { en: "Can you ride a bike? - Yes, I can. / No, I can't.", vi: "Bạn có biết đạp xe không? - Có, mình biết. / Không, mình không biết." },
+                        { en: "Can he / she play the piano? - Yes, he can. / No, she can't, but she can swim.", vi: "Anh ấy/cô ấy có biết chơi piano không? - Có. / Không, nhưng cô ấy biết bơi." },
+                        { en: "Where's your school? - It's in the village / city.", vi: "Trường của bạn ở đâu? - Nó ở trong làng / thành phố." },
+                        { en: "How many buildings are there at your school? - There is one. / There are three.", vi: "Trường của bạn có bao nhiêu tòa nhà? - Có 1 tòa nhà. / Có 3 tòa nhà." },
+                        { en: "What subjects do you have today? - I have English and maths.", vi: "Hôm nay bạn có những môn học nào? - Mình có Tiếng Anh và Toán." },
+                        { en: "When do you have science? - I have it on Tuesdays.", vi: "Khi nào bạn có môn Khoa học? - Mình có môn đó vào các ngày thứ Ba." },
+                        { en: "What's your favourite subject? - It's IT.", vi: "Môn học yêu thích của bạn là gì? - Đó là môn Tin học." },
+                        { en: "Why do you like English? - Because I want to be an English teacher.", vi: "Tại sao bạn lại thích môn Tiếng Anh? - Bởi vì mình muốn trở thành một giáo viên Tiếng Anh." },
+                        { en: "When's your sports day? - It's in November.", vi: "Ngày hội thể thao của bạn vào khi nào? - Vào tháng Mười Một." },
+                        { en: "Is your sports day in June? - Yes, it is. / No, it isn't.", vi: "Ngày hội thể thao của bạn vào tháng Sáu phải không? - Đúng vậy. / Không phải." }
+                    ]
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 3. NGÂN HÀNG CÂU HỎI ĐẦY ĐỦ 100% ĐỀ CƯƠNG -> PHÂN BỔ VÀO 5 ĐỀ MỖI MÔN
+        // Mỗi đề gồm 3 phần:
+        //   - mcq: Trắc nghiệm (A, B, C, D)
+        //   - fill: Tự luận điền từ
+        //   - essay: Tự luận nhập văn bản
+        // =========================================================================
+        const QUESTION_BANK = {
+            // ---------------------------------------------------------------------
+            // MÔN 1: CÔNG NGHỆ (Bao phủ 100% Bài 1, Bài 3, Bài 4, Bài 5)
+            // ---------------------------------------------------------------------
+            congnghe: {
+                mcq: [
+                    { q: "Loại cây nào dưới đây có khả năng làm sạch không khí rất tốt?", opts: ["Cây lưỡi hổ, cây phát lộc, cây lan ý, cây vạn niên thanh", "Cây xương rồng gai nhọn", "Cây bàng cổ thụ", "Cây phượng vĩ"], ans: 0, exp: "Theo Bài 1: Các loại cây có khả năng làm sạch không khí gồm: cây lưỡi hổ, cây phát lộc, cây lan ý, cây vạn niên thanh." },
+                    { q: "Những địa điểm công cộng nào cần được trồng và chăm sóc hoa, cây cảnh để làm đẹp môi trường?", opts: ["Chỉ trong phòng ngủ", "Công viên, đường phố, trung tâm thương mại, bệnh viện", "Chỉ trong nhà kho", "Chỉ ở bãi đỗ xe"], ans: 1, exp: "Theo Bài 1: Địa điểm công cộng cần trồng hoa, cây cảnh là công viên, đường phố, trung tâm thương mại, bệnh viện..." },
+                    { q: "Khi lựa chọn cây xanh để trưng bày trong lớp học, ta cần ưu tiên tiêu chí nào?", opts: ["Cây có nhiều gai để bảo vệ lớp", "Cây thật to chiếm hết lối đi", "Cây kích thước vừa phải, dễ chăm sóc, không có gai, không có độc tố", "Cây có nhựa độc"], ans: 2, exp: "Theo Bài 1: Cây trong lớp học phải có kích thước vừa phải, dễ trồng/chăm sóc, phù hợp ánh sáng và không có gai, không có độc tố." },
+                    { q: "Đâu là đặc điểm của chậu trồng cây làm bằng nhựa?", opts: ["Rất nặng và dễ vỡ", "Nhẹ, bền, nhiều màu sắc và kiểu dáng, giá thành thấp nhưng không thân thiện với môi trường", "Chỉ có một màu duy nhất và rất đắt", "Thân thiện tuyệt đối với môi trường"], ans: 1, exp: "Theo Bài 3: Chậu nhựa nhẹ, bền, nhiều màu sắc kiểu dáng, giá thành thấp nhưng không thân thiện với môi trường." },
+                    { q: "Khi tưới nước cho cây mới trồng trong chậu, để bảo vệ rễ cây và tránh làm xáo trộn giá thể, ta nên dùng dụng cụ nào?", opts: ["Xô nước dội mạnh", "Bình tưới có vòi hoa sen để tưới nhẹ nhàng", "Vòi xịt rửa xe áp lực cao", "Ca múc nước đổ trực tiếp vào gốc"], ans: 1, exp: "Theo Bài 3: Dùng bình tưới có vòi hoa sen để tưới nhẹ nhàng giúp bảo vệ rễ cây và không làm xáo trộn giá thể." },
+                    { q: "Dụng cụ dùng để xúc giá thể vào chậu khi trồng cây trong chậu là gì?", opts: ["Kéo cắt cành", "Xẻng nhỏ", "Bình tưới nước", "Búa đinh"], ans: 1, exp: "Theo Bài 3: Xẻng nhỏ là dụng cụ chuyên dùng để xúc giá thể vào chậu." },
+                    { q: "Quy trình gieo hạt hoa, cây cảnh trong chậu gồm mấy bước?", opts: ["2 bước", "3 bước", "4 bước", "6 bước"], ans: 2, exp: "Theo Bài 4: Gieo hạt hoa, cây cảnh trong chậu gồm 4 bước: Chuẩn bị -> Cho giá thể vào chậu -> Gieo hạt -> Tưới nước." },
+                    { q: "Bước 2 trong quy trình trồng hoa, cây cảnh trong chậu (Bài 5) là gì?", opts: ["Tưới nước", "Đậy bớt lỗ thoát nước", "Gieo hạt", "Trồng cây"], ans: 1, exp: "Theo Bài 5: Các bước trồng cây trong chậu gồm: B1 Chuẩn bị -> B2 Đậy bớt lỗ thoát nước -> B3 Cho giá thể -> B4 Trồng cây -> B5 Tưới nước." },
+                    { q: "Các loại giá thể phổ biến dùng để trồng hoa, cây cảnh là gì?", opts: ["Sắt, thép, nhôm", "Mùn cưa, xơ dừa, trấu hun, than bùn, hỗn hợp", "Thủy tinh vụn và sỏi đá", "Nhựa tái chế"], ans: 1, exp: "Theo Bài 3: Các loại giá thể trồng hoa gồm mùn cưa, xơ dừa, trấu hun, than bùn, hỗn hợp..." },
+                    { q: "Hành động nào sau đây giúp bảo vệ hoa, cây cảnh ở trường học?", opts: ["Bẻ cành hoa mang về nhà", "Nhắc nhở bạn không bẻ cành, hái hoa và nhặt rác quanh bồn hoa", "Vứt vỏ bánh kẹo vào chậu cây", "Tưới thật nhiều nước ngập úng cây"], ans: 1, exp: "Theo Bài 1: Nhắc nhở bạn không bẻ cành, hái hoa; nhặt rác quanh bồn hoa; tưới nước vừa đủ..." }
+                ],
+                fill: [
+                    { q: "Hoa và cây cảnh mang lại nhiều lợi ích: trang trí cảnh quan, làm sạch không khí, giúp thư giãn, làm mĩ phẩm, _______...", ans: "dược liệu", exp: "Đầy đủ ý 1 Bài 1: trang trí cảnh quan, làm sạch không khí, giúp thư giãn, làm mĩ phẩm, dược liệu." },
+                    { q: "Các loại chậu dùng để trồng hoa, cây cảnh gồm: chậu nhựa, chậu thủy tinh, chậu _______, chậu xi măng...", ans: "gốm, sứ", alt: ["gốm sứ", "gốm"], exp: "Theo Bài 3: Các loại chậu gồm chậu nhựa, chậu thủy tinh, chậu gốm, sứ, chậu xi măng." },
+                    { q: "Trước khi gieo hạt, cần chuẩn bị: hạt giống, chậu, _______ và dụng cụ.", ans: "giá thể", exp: "Theo Bài 4: Trước khi gieo hạt cần chuẩn bị hạt giống, chậu, giá thể và dụng cụ." },
+                    { q: "Bước cuối cùng của cả quy trình gieo hạt và quy trình trồng hoa, cây cảnh trong chậu đều là: _______.", ans: "tưới nước", exp: "Cả Bài 4 (Bước 4) và Bài 5 (Bước 5) đều kết thúc bằng bước Tưới nước." },
+                    { q: "Để cây xanh trong lớp học phát triển tốt, cần thường xuyên nhặt lá vàng, lá úa và cắt tỉa _______.", ans: "cành khô", exp: "Theo Bài 1 mục 6: Thường xuyên nhặt lá vàng, lá úa và cắt tỉa cành khô." }
+                ],
+                essay: [
+                    { q: "Em hãy nêu các bước trồng hoa, cây cảnh trong chậu (Bài 5) và cho biết khi gieo hạt, trồng cây chúng ta cần lưu ý điều gì về an toàn, vệ sinh?", keywords: ["chuẩn bị", "đậy bớt lỗ thoát nước", "cho giá thể", "trồng cây", "tưới nước", "an toàn", "vệ sinh"], sample: "Các bước trồng hoa, cây cảnh trong chậu (5 bước):\n- Bước 1: Chuẩn bị vật liệu, vật dụng và dụng cụ.\n- Bước 2: Đậy bớt lỗ thoát nước.\n- Bước 3: Cho giá thể vào chậu.\n- Bước 4: Trồng cây.\n- Bước 5: Tưới nước.\n* Lưu ý: Đảm bảo an toàn lao động và vệ sinh môi trường trong quá trình thực hiện; thu dọn dụng cụ và vệ sinh sạch sẽ sau khi làm xong.", exp: "Kiến thức tổng hợp từ Bài 4 mục 3 và Bài 5 đề cương Công nghệ." },
+                    { q: "Em hãy kể tên ít nhất 4 việc làm cụ thể để chăm sóc và bảo vệ hoa, cây cảnh ở trường hoặc ở nhà (Bài 1)?", keywords: ["không bẻ cành", "nhặt rác", "tưới nước", "nhổ cỏ", "bắt sâu", "ánh sáng", "bón phân"], sample: "Những việc làm cụ thể để chăm sóc và bảo vệ hoa, cây cảnh:\n1. Nhắc nhở bạn không bẻ cành, hái hoa.\n2. Nhặt rác quanh bồn hoa.\n3. Tưới nước, nhổ cỏ, bắt sâu.\n4. Tưới nước vừa đủ, phù hợp với từng loại cây.\n5. Đặt cây ở nơi có ánh sáng thích hợp.\n6. Bón phân định kì với lượng vừa đủ.", exp: "Kiến thức mục 4 Bài 1 môn Công nghệ." },
+                    { q: "Em hãy nêu 3 tiêu chí lựa chọn cây xanh phù hợp để trưng bày trong lớp học và 3 biện pháp chăm sóc để cây trong lớp phát triển tốt?", keywords: ["kích thước vừa phải", "dễ trồng", "không có gai", "không có độc tố", "tưới nước", "ánh sáng", "nhặt lá vàng"], sample: "* Cách lựa chọn cây xanh trong lớp học:\n- Chọn cây có kích thước vừa phải, phù hợp với diện tích lớp học.\n- Chọn cây dễ trồng, dễ chăm sóc, phù hợp với điều kiện ánh sáng trong lớp.\n- Ưu tiên cây không có gai, không có độc tố, không gây nguy hiểm cho học sinh.\n* Biện pháp chăm sóc:\n- Tưới nước vừa đủ, đặt nơi có ánh sáng thích hợp, bón phân định kì, nhặt lá vàng/cắt tỉa cành khô, phòng trừ sâu bệnh và vệ sinh chậu cây.", exp: "Kiến thức mục 5 và mục 6 Bài 1 môn Công nghệ." },
+                    { q: "Em hãy nêu đầy đủ 4 bước gieo hạt hoa, cây cảnh trong chậu (Bài 4) và giải thích vì sao khi tưới nước cho cây mới trồng ta nên dùng bình tưới có vòi hoa sen?", keywords: ["chuẩn bị", "giá thể", "gieo hạt", "tưới nước", "vòi hoa sen", "bảo vệ rễ"], sample: "* Các bước gieo hạt hoa, cây cảnh trong chậu:\n- Bước 1: Chuẩn bị vật liệu, vật dụng và dụng cụ.\n- Bước 2: Cho giá thể vào chậu.\n- Bước 3: Gieo hạt.\n- Bước 4: Tưới nước.\n* Giải thích: Dùng bình tưới có vòi hoa sen để tưới nhẹ nhàng giúp bảo vệ rễ cây và tránh làm xáo trộn giá thể.", exp: "Kiến thức Bài 3 mục 4 và Bài 4 mục 1 môn Công nghệ." },
+                    { q: "Kể tên các loại chậu trồng cây, các loại giá thể trồng hoa và nêu ưu, nhược điểm của chậu bằng nhựa (Bài 3)?", keywords: ["chậu nhựa", "thủy tinh", "gốm", "xi măng", "mùn cưa", "xơ dừa", "trấu hun", "than bùn", "nhẹ", "bền", "môi trường"], sample: "- Các loại chậu: chậu nhựa, chậu thủy tinh, chậu gốm, sứ, chậu xi măng...\n- Đặc điểm chậu nhựa: Nhẹ, bền, nhiều màu sắc và kiểu dáng, giá thành thấp, nhưng lại không thân thiện với môi trường.\n- Các loại giá thể: mùn cưa, xơ dừa, trấu hun, than bùn, hỗn hợp...", exp: "Kiến thức toàn bộ Bài 3 môn Công nghệ." }
+                ]
+            },
+
+            // ---------------------------------------------------------------------
+            // MÔN 2: KHOA HỌC (Bao phủ 100% Bài 1, 2, 6, 11, 12, 16)
+            // ---------------------------------------------------------------------
+            khoahoc: {
+                mcq: [
+                    { q: "Tính chất nào sau đây KHÔNG phải là tính chất của nước?", opts: ["Trong suốt, không màu, không mùi, không vị", "Có hình dạng nhất định như hình vuông hoặc hình tròn", "Thấm qua một số vật (vải, giấy) và hòa tan một số chất (đường, muối ăn)", "Chảy từ cao xuống thấp, lan ra khắp mọi phía"], ans: 1, exp: "Theo Bài 1: Nước KHÔNG có hình dạng nhất định mà có hình dạng của vật chứa nó." },
+                    { q: "Khi đun canh, hơi nước đọng thành những giọt nước ở mặt dưới nắp nồi. Đó là hiện tượng gì?", opts: ["Nóng chảy", "Đông đặc", "Ngưng tụ", "Hòa tan"], ans: 2, exp: "Theo Bài 2: Hơi nước gặp lạnh đọng thành giọt nước ở mặt dưới nắp nồi là hiện tượng ngưng tụ." },
+                    { q: "Khi để một đĩa nước đá ra ngoài không khí ở nhiệt độ phòng, đá tan chảy thành nước lỏng. Đó là hiện tượng gì?", opts: ["Bay hơi", "Ngưng tụ", "Nóng chảy", "Thấm nước"], ans: 2, exp: "Theo Bài 2: Nước đá (thể rắn) tan thành nước lỏng gọi là hiện tượng nóng chảy." },
+                    { q: "Theo thang cấp gió của nước ta, gió từ cấp mấy trở lên được gọi là bão?", opts: ["Từ cấp 4 trở lên", "Từ cấp 6 trở lên", "Từ cấp 8 trở lên", "Từ cấp 12 trở lên"], ans: 2, exp: "Theo Bài 6: Gió từ cấp 8 trở lên theo thang cấp gió của nước ta được gọi là bão." },
+                    { q: "Nguyên nhân phát ra âm thanh là gì?", opts: ["Khi các vật đứng yên tuyệt đối", "Khi các vật rung động", "Khi chiếu ánh sáng vào vật", "Khi làm lạnh vật"], ans: 1, exp: "Theo Bài 11: Âm thanh phát ra khi các vật rung động (ví dụ: dây đàn ghi-ta rung động khi gảy)." },
+                    { q: "Tiếng ồn kéo dài và vượt quá mức chịu đựng gây ra tác hại gì cho sức khỏe con người?", opts: ["Giúp ngủ ngon hơn", "Gây đau đầu, mất ngủ, chóng mặt và tổn hại màng nhĩ", "Giúp tăng cường trí nhớ", "Làm mắt sáng hơn"], ans: 1, exp: "Theo Bài 11: Tiếng ồn kéo dài gây đau đầu, mất ngủ, chóng mặt và tổn hại màng nhĩ." },
+                    { q: "Chiều truyền nhiệt giữa hai vật có nhiệt độ khác nhau diễn ra như thế nào?", opts: ["Truyền từ vật lạnh hơn sang vật nóng hơn", "Truyền từ vật nóng hơn sang vật lạnh hơn", "Không có sự truyền nhiệt nào", "Truyền ngẫu nhiên theo hai chiều"], ans: 1, exp: "Theo Bài 12: Nhiệt luôn truyền từ vật nóng hơn sang vật lạnh hơn." },
+                    { q: "Khi để chiếc thìa kim loại vào bát canh nóng, một lúc sau cầm cán thìa thấy nóng. Điều này chứng tỏ điều gì?", opts: ["Thìa tự sinh ra nhiệt", "Nhiệt truyền từ canh nóng qua thìa kim loại đến cán thìa", "Cán thìa hút hơi lạnh từ không khí", "Canh nguội đi do thìa tỏa nhiệt"], ans: 1, exp: "Theo Bài 12: Nhiệt truyền từ canh nóng qua thìa kim loại đến cán thìa." },
+                    { q: "Động vật cần những yếu tố nào để sống và phát triển?", opts: ["Chỉ cần thức ăn và nước uống", "Ánh sáng, không khí, nước, thức ăn và nhiệt độ môi trường thích hợp", "Chỉ cần ánh sáng và không khí", "Chỉ cần nhiệt độ cao"], ans: 1, exp: "Theo Bài 16: Động vật cần đủ 5 yếu tố: ánh sáng, không khí, nước, thức ăn và nhiệt độ môi trường thích hợp." },
+                    { q: "Ví dụ nào sau đây cho thấy động vật cần nhiệt độ môi trường thích hợp để duy trì sự sống?", opts: ["Chim bay trên bầu trời", "Gấu Bắc Cực ngủ đông, thỏ chui vào hang tránh nắng nóng", "Cá bơi dưới nước", "Chó sủa khi có người lạ"], ans: 1, exp: "Theo Bài 16: Gấu Bắc Cực ngủ đông và thỏ chui vào hang tránh nắng nóng là ví dụ về sự thích nghi với nhiệt độ môi trường." }
+                ],
+                fill: [
+                    { q: "Nguyên nhân gây ra gió là do _______ chuyển động tạo thành gió.", ans: "không khí", exp: "Theo Bài 6: Không khí chuyển động tạo thành gió." },
+                    { q: "Sơ đồ chuyển thể của nước: Nước đá (thể rắn) → [Nóng chảy] → Nước lỏng (thể lỏng) → [_______] → Hơi nước (thể khí).", ans: "Bay hơi", exp: "Theo Bài 2: Nước lỏng chuyển thành hơi nước gọi là sự bay hơi." },
+                    { q: "Bộ phận của đàn ghi-ta giúp phát ra âm thanh khi gảy là _______.", ans: "dây đàn", exp: "Theo Bài 11: Dây đàn ghi-ta rung động phát ra âm thanh." },
+                    { q: "Vật nóng hơn có nhiệt độ _______, vật lạnh hơn có nhiệt độ thấp hơn.", ans: "cao hơn", exp: "Theo Bài 12: Vật nóng hơn có nhiệt độ cao hơn, vật lạnh hơn có nhiệt độ thấp hơn." },
+                    { q: "Trong quá trình sống, động vật sử dụng thức ăn chủ yếu từ _______ hoặc động vật khác để tổng hợp thành các chất dinh dưỡng.", ans: "thực vật", exp: "Theo Bài 16: Động vật sử dụng thức ăn chủ yếu từ thực vật hoặc động vật khác." }
+                ],
+                essay: [
+                    { q: "Em hãy nêu 6 việc cần làm để phòng tránh, hạn chế thiệt hại do bão gây ra (Bài 6)?", keywords: ["dự báo thời tiết", "gia cố nhà cửa", "dự trữ thức ăn", "cưa bớt cành cây", "neo đậu tàu thuyền", "ngắt các thiết bị điện"], sample: "Những việc cần làm để phòng tránh, hạn chế thiệt hại do bão:\n1. Theo dõi bản tin dự báo thời tiết.\n2. Gia cố nhà cửa.\n3. Dự trữ thức ăn, nước uống và thuốc men.\n4. Cưa bớt cành cây to.\n5. Neo đậu tàu thuyền.\n6. Ngắt các thiết bị điện.", exp: "Kiến thức mục 3 Bài 6 môn Khoa học." },
+                    { q: "Em hãy nêu 5 biện pháp phòng tránh, giảm tác hại của tiếng ồn trong cuộc sống hằng ngày (Bài 11)?", keywords: ["đóng cửa", "chụp tai", "nút bịt tai", "di chuyển ra xa", "đi nhẹ, nói khẽ", "không bấm còi"], sample: "Các biện pháp phòng tránh, giảm tác hại của tiếng ồn:\n1. Đóng cửa.\n2. Mang chụp tai, nút bịt tai.\n3. Di chuyển ra xa nguồn âm.\n4. Đi nhẹ, nói khẽ nơi công cộng.\n5. Không bấm còi xe bừa bãi gần trường học, bệnh viện.", exp: "Kiến thức mục 6 Bài 11 môn Khoa học." },
+                    { q: "Khi dự định mang theo thú cưng đi du lịch, ta cần chuẩn bị những gì để vật nuôi khỏe mạnh, an toàn? Và khi trời rét đậm, rét hại, cần làm gì để bảo vệ vật nuôi (Bài 16)?", keywords: ["lỗ thông khí", "thức ăn, nước uống", "lót chuồng", "kín gió", "không chăn thả", "sưởi ấm", "khô ráo"], sample: "* Chuẩn bị mang thú cưng đi du lịch:\n- Lồng phải có các lỗ thông khí.\n- Chuẩn bị thức ăn, nước uống đầy đủ.\n- Chuẩn bị lót chuồng thấm hút và giữ ấm.\n* Bảo vệ vật nuôi khi trời rét đậm, rét hại:\n- Làm chuồng trại kín gió, che chắn cẩn thận.\n- Không chăn thả vật nuôi ra ngoài trời.\n- Dùng các biện pháp sưởi ấm cho vật nuôi.\n- Cung cấp đầy đủ thức ăn và nước uống.\n- Giữ chuồng trại sạch sẽ, khô ráo.", exp: "Kiến thức mục 3 và 4 Bài 16 môn Khoa học." },
+                    { q: "Khi múc canh nóng, để không bị bỏng và đảm bảo an toàn, ta nên làm gì? Kể tên 2 loại nhiệt kế thường dùng (Bài 12)?", keywords: ["khăn khô", "miếng lót cách nhiệt", "gỗ hoặc nhựa", "cách nhiệt", "nhiệt kế đo nhiệt độ cơ thể", "nhiệt kế đo nhiệt độ không khí"], sample: "* Cách múc canh nóng an toàn để không bị bỏng:\n- Dùng khăn khô hoặc miếng lót cách nhiệt để cầm cán thìa.\n- Sử dụng thìa có cán bằng gỗ hoặc nhựa.\n- Chọn thìa có phần cán được bọc bằng vật liệu cách nhiệt.\n* 2 loại nhiệt kế: Nhiệt kế đo nhiệt độ cơ thể; Nhiệt kế đo nhiệt độ không khí.", exp: "Kiến thức mục 3 Bài 12 môn Khoa học." },
+                    { q: "Nêu vai trò của nước trong đời sống và kể tên 3 ứng dụng của sự bay hơi nước trong cuộc sống hằng ngày (Bài 1 & Bài 2)?", keywords: ["duy trì sự sống", "nấu ăn", "tắm gội", "nông nghiệp", "máy sấy tóc", "phơi áo quần", "làm muối biển"], sample: "* Vai trò của nước:\n- Giúp con người duy trì sự sống.\n- Phục vụ đời sống hằng ngày như nấu ăn, tắm gội, tưới cây...\n- Sử dụng trong sản xuất nông nghiệp, công nghiệp và dịch vụ.\n* Ứng dụng sự bay hơi của nước:\n- Dùng máy sấy tóc hoặc quạt để làm tóc nhanh khô sau khi gội đầu.\n- Phơi áo quần.\n- Làm muối biển...", exp: "Kiến thức Bài 1 mục 2 và Bài 2 mục 3 môn Khoa học." }
+                ]
+            },
+
+            // ---------------------------------------------------------------------
+            // MÔN 3: LỊCH SỬ - ĐỊA LÍ (Bao phủ 100% 23 câu trong đề cương)
+            // ---------------------------------------------------------------------
+            lsdl: {
+                mcq: [
+                    { q: "Lễ giỗ Tổ Hùng Vương thể hiện truyền thống quý báu nào của dân tộc Việt Nam?", opts: ["Tôn sư trọng đạo", "Uống nước nhớ nguồn", "Lá lành đùm lá rách", "Cần cù sáng tạo"], ans: 1, exp: "Theo Câu 1: Lễ giỗ Tổ Hùng Vương thể hiện truyền thống 'Uống nước nhớ nguồn' của dân tộc Việt Nam." },
+                    { q: "Hằng năm, lễ giỗ Tổ Hùng Vương được tổ chức vào ngày nào?", opts: ["Ngày 10 tháng Ba (dương lịch)", "Ngày 10 tháng Ba (âm lịch)", "Ngày 2 tháng Chín (dương lịch)", "Ngày 15 tháng Tám (âm lịch)"], ans: 1, exp: "Theo Câu 3 & Câu 9: Lễ giỗ Tổ Hùng Vương tổ chức vào ngày 10 tháng Ba (âm lịch) hằng năm." },
+                    { q: "Đỉnh núi cao nhất nước ta nằm ở vùng Trung du và miền núi phía Bắc là đỉnh núi nào?", opts: ["Đỉnh Bà Đen", "Đỉnh Langbiang", "Đỉnh núi Phan-xi-păng", "Đỉnh Bạch Mã"], ans: 2, exp: "Theo Câu 2: Đỉnh núi cao nhất nước ta là đỉnh núi Phan-xi-păng." },
+                    { q: "Quy trình tạo ra gốm, sứ bằng phương pháp thủ công truyền thống theo đúng thứ tự là gì?", opts: ["1. Nung -> 2. Tạo hình -> 3. Phơi sấy -> 4. Tráng men", "1. Tạo hình từ đất sét -> 2. Phơi, sấy -> 3. Nung -> 4. Tráng men", "1. Tráng men -> 2. Nung -> 3. Tạo hình -> 4. Phơi sấy", "1. Phơi sấy -> 2. Tráng men -> 3. Tạo hình -> 4. Nung"], ans: 1, exp: "Theo Câu 5: Quy trình làm gốm sứ gồm 4 bước: 1. Tạo hình từ đất sét; 2. Phơi, sấy; 3. Nung; 4. Tráng men." },
+                    { q: "Truyền thuyết nào thời Hùng Vương đề cập đến việc chống thiên tai, lũ lụt của nhân dân ta?", opts: ["Con Rồng cháu Tiên", "Bánh chưng, bánh giầy", "Sơn Tinh, Thủy Tinh", "Thánh Gióng"], ans: 2, exp: "Theo Câu 6: Truyền thuyết Sơn Tinh, Thủy Tinh đề cập đến việc chống thiên tai, lũ lụt; còn Bánh chưng, bánh giầy tôn vinh giá trị lao động và hạt gạo." },
+                    { q: "Vùng Trung du và miền núi phía Bắc có khả năng phát triển thủy điện rất lớn là vì sao?", opts: ["Vùng có nhiều biển và vịnh sâu", "Vùng có nhiều sông lớn và nhiều thác ghềnh", "Vùng có địa hình bằng phẳng tuyệt đối", "Vùng không bao giờ có mưa"], ans: 1, exp: "Theo Câu 8: Vùng Trung du và miền núi phía Bắc có nhiều sông lớn và nhiều thác ghềnh nên thuận lợi phát triển thủy điện." },
+                    { q: "Ở vùng Trung du và miền núi phía Bắc có các loại khoáng sản chủ yếu nào?", opts: ["Dầu mỏ và khí tự nhiên", "Sắt, a-pa-tít, đá vôi...", "Cát trắng và muối biển", "Bô-xít và cao su"], ans: 1, exp: "Theo Câu 10: Khoáng sản chủ yếu ở vùng Trung du và miền núi phía Bắc là sắt, a-pa-tít, đá vôi... và phần lớn địa hình là đồi núi." },
+                    { q: "Năm 1010, vị vua nào đã quyết định dời kinh đô từ Hoa Lư (Ninh Bình) về thành Đại La (Thăng Long - Hà Nội)?", opts: ["Vua Đinh Tiên Hoàng", "Vua Lê Đại Hành", "Vua Lý Thái Tổ", "Vua Trần Nhân Tông"], ans: 2, exp: "Theo Câu 20 & 21: Năm 1010, vua Lý Thái Tổ dời đô từ Hoa Lư về thành Đại La với mong muốn đất nước phát triển bền vững, phồn thịnh lâu dài." },
+                    { q: "Thông tin nào sau đây đúng khi nói về dân cư vùng Đồng bằng Bắc Bộ?", opts: ["Dân cư rất thưa thớt, chủ yếu là người Chăm", "Nơi có dân cư đông đúc, người dân chủ yếu là người Kinh", "Không có người sinh sống", "Chỉ có dân cư sống trên núi cao"], ans: 1, exp: "Theo Câu 23: Đồng bằng Bắc Bộ là nơi có dân cư đông đúc, người dân chủ yếu là người Kinh." },
+                    { q: "Địa danh du lịch nổi tiếng nào sau đây thuộc Thành phố Hồ Chí Minh (và vùng phụ cận trong đề cương)?", opts: ["Vịnh Hạ Long", "Phố cổ Hội An", "Khu du lịch Suối Tiên, Địa đạo Củ Chi, Bến Nhà Rồng, Dinh Độc Lập", "Cố đô Huế"], ans: 2, exp: "Theo Câu 16: Địa danh nổi tiếng ở địa phương (TP.HCM) gồm Khu du lịch Suối Tiên, Địa đạo Củ Chi, Bãi biển Vũng Tàu, Khu du lịch Đại Nam, Bến Nhà Rồng, Dinh Độc Lập..." }
+                ],
+                fill: [
+                    { q: "Một số tên gọi khác của Thăng Long – Hà Nội là: Đông Đô, _______...", ans: "Đông Kinh", exp: "Theo Câu 7: Tên gọi khác của Thăng Long – Hà Nội là Đông Đô, Đông Kinh..." },
+                    { q: "Phần lớn địa hình ở vùng Trung du và miền núi phía Bắc là _______.", ans: "Đồi núi", exp: "Theo Câu 10: Phần lớn địa hình ở vùng Trung du và miền núi phía Bắc là đồi núi." },
+                    { q: "Truyền thuyết _______ tôn vinh giá trị của lao động và hạt gạo.", ans: "Bánh chưng, bánh giầy", exp: "Theo Câu 6: Bánh chưng, bánh giầy -> Tôn vinh giá trị của lao động và hạt gạo." },
+                    { q: "_______ là hoạt động sản xuất nông nghiệp truyền thống ở vùng Đồng bằng Bắc Bộ.", ans: "Trồng lúa nước", exp: "Theo Câu 4: Trồng lúa nước là hoạt động sản xuất nông nghiệp truyền thống ở vùng Đồng bằng Bắc Bộ." },
+                    { q: "Ở vùng Trung du và miền núi phía Bắc, địa hình bị chia cắt gây trở ngại cho _______, đi lại của người dân.", ans: "giao thông", exp: "Theo Câu 11: Địa hình bị chia cắt -> Gây trở ngại cho giao thông, đi lại của người dân." }
+                ],
+                essay: [
+                    { q: "Em hãy kể tên 4 truyền thuyết có liên quan đến thời Hùng Vương (Câu 12) và nêu ý nghĩa của Lễ giỗ Tổ Hùng Vương (Câu 9)?", keywords: ["Con Rồng cháu Tiên", "Bánh chưng, bánh giầy", "Sơn Tinh, Thủy Tinh", "Thánh Gióng", "10 tháng Ba", "tôn vinh công lao", "Vua Hùng"], sample: "* Các truyền thuyết liên quan đến thời Hùng Vương:\n- Con Rồng cháu Tiên; Bánh chưng, bánh giầy; Sơn Tinh, Thủy Tinh; Thánh Gióng.\n* Thông tin về Lễ giỗ Tổ Hùng Vương:\n- Là ngày lễ lớn của dân tộc Việt Nam, tổ chức vào ngày 10 tháng Ba (âm lịch) hằng năm nhằm tôn vinh công lao dựng nước của các Vua Hùng.", exp: "Kiến thức Câu 9 và Câu 12 đề cương Lịch sử - Địa lí." },
+                    { q: "Nêu một hiện trạng môi trường ở địa phương em và cho biết em cùng gia đình đã làm gì để bảo vệ môi trường ở địa phương (Câu 13)?", keywords: ["ô nhiễm không khí", "ô nhiễm tiếng ồn", "ô nhiễm nguồn nước", "rác thải", "không đốt rác", "bỏ rác đúng nơi", "trồng", "cây xanh"], sample: "* Hiện trạng môi trường ở địa phương em: Ô nhiễm không khí, ô nhiễm tiếng ồn, ô nhiễm nguồn nước, ô nhiễm rác thải...\n* Hành động bảo vệ môi trường của bản thân em và gia đình:\n- Không đốt rác bừa bãi.\n- Bỏ rác đúng nơi quy định.\n- Trồng và bảo vệ cây xanh.\n- Hạn chế sử dụng các phương tiện giao thông cá nhân chạy bằng xăng dầu...", exp: "Kiến thức Câu 13 đề cương Lịch sử - Địa lí." },
+                    { q: "Nêu những điều kiện thuận lợi để phát triển hoạt động trồng lúa nước ở vùng Đồng bằng Bắc Bộ (Câu 14 & 19)?", keywords: ["đất phù sa màu mỡ", "đất đai màu mỡ", "nguồn nước dồi dào", "kinh nghiệm sản xuất"], sample: "Những điều kiện thuận lợi để phát triển hoạt động trồng lúa nước ở vùng Đồng bằng Bắc Bộ là:\n1. Đất phù sa (đất đai) màu mỡ.\n2. Nguồn nước dồi dào.\n3. Người dân giàu kinh nghiệm sản xuất.", exp: "Kiến thức Câu 14 và Câu 19 đề cương Lịch sử - Địa lí." },
+                    { q: "Vùng Trung du và miền núi phía Bắc thường xảy ra những thiên tai nào? Nêu 5 biện pháp góp phần bảo vệ thiên nhiên và phòng, chống thiên tai ở vùng này (Câu 15 & 18)?", keywords: ["lũ quét", "sạt lở đất", "sương muối", "rét đậm, rét hại", "trồng rừng", "thủy lợi", "di chuyển người dân", "tiết kiệm", "giáo dục ý thức"], sample: "* Các thiên tai thường xảy ra: Lũ quét, sạt lở đất, sương muối, rét đậm, rét hại.\n* Biện pháp bảo vệ thiên nhiên và phòng, chống thiên tai:\n1. Trồng rừng và bảo vệ rừng.\n2. Xây dựng các công trình thủy lợi.\n3. Di chuyển người dân khỏi nơi có nguy cơ xảy ra thiên tai.\n4. Sử dụng tiết kiệm và hiệu quả tài nguyên thiên nhiên.\n5. Giáo dục ý thức bảo vệ tài nguyên thiên nhiên và phòng, chống thiên tai.", exp: "Kiến thức Câu 15 và Câu 18 đề cương Lịch sử - Địa lí." },
+                    { q: "Hãy giới thiệu một số nghề thủ công truyền thống ở vùng Đồng bằng Bắc Bộ, nêu hành động giữ gìn nét đẹp sản phẩm thủ công (Câu 17) và kể 2 sự kiện lịch sử nổi bật của Hà Nội (Câu 22)?", keywords: ["gốm sứ", "đúc đồng", "thêu", "ren", "trân trọng", "quảng bá", "Hoàng Diệu", "Tuyên ngôn Độc lập", "Điện Biên Phủ trên không"], sample: "* Nghề thủ công truyền thống ở Đồng bằng Bắc Bộ: Nghề làm gốm sứ, đúc đồng, thêu, ren...\n* Hành động giữ gìn và lan tỏa:\n- Trân trọng, giữ gìn và sử dụng các sản phẩm thủ công truyền thống.\n- Giới thiệu, quảng bá nét đẹp sản phẩm với bạn bè, người thân.\n- Tìm hiểu lịch sử, ý nghĩa các làng nghề và tham gia trải nghiệm làm sản phẩm.\n* Sự kiện lịch sử nổi bật của Hà Nội: Cuộc chiến đấu chống Pháp bảo vệ thành Hà Nội dưới sự lãnh đạo của Hoàng Diệu; Bác Hồ đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình; trận \"Điện Biên Phủ trên không\"...", exp: "Kiến thức Câu 17 và Câu 22 đề cương Lịch sử - Địa lí." }
+                ]
+            },
+
+            // ---------------------------------------------------------------------
+            // MÔN 4: TIN HỌC (Bao phủ 100% 24 câu trắc nghiệm + 4 bài thực hành)
+            // ---------------------------------------------------------------------
+            tinhoc: {
+                mcq: [
+                    // Đầy đủ 24 câu trắc nghiệm từ Bài 1 đến Bài 8 (mỗi bài 3 câu -> phân bổ đều vào 5 đề)
+                    { q: "[Bài 1 - Câu 1] Phần cứng máy tính là gì?", opts: ["Các bộ phận có thể nhìn thấy, cầm nắm được", "Các trò chơi trên máy", "Các quy tắc ứng xử", "Các trang web"], ans: 0, exp: "Phần cứng máy tính là các bộ phận vật lý có thể nhìn thấy, cầm nắm được (màn hình, bàn phím, chuột, thân máy...)." },
+                    { q: "[Bài 1 - Câu 2] Em hãy cho biết, đâu là phần mềm?", opts: ["Bàn phím", "Màn hình", "PowerPoint", "Chuột"], ans: 2, exp: "PowerPoint là phần mềm trình chiếu; bàn phím, màn hình, chuột là phần cứng." },
+                    { q: "[Bài 1 - Câu 3] Bộ phận nào thường dùng để nhập văn bản?", opts: ["Bàn phím", "Loa", "Màn hình", "Máy in"], ans: 0, exp: "Bàn phím dùng để gõ và nhập văn bản vào máy tính." },
+                    { q: "[Bài 2 - Câu 1] Hàng phím cơ sở là hàng phím có:", opts: ["Các phím đặt ngón tay làm mốc", "Chỉ các phím số", "Các phím chức năng", "Phím mũi tên"], ans: 0, exp: "Hàng phím cơ sở chứa các phím đặt ngón tay làm mốc khi gõ 10 ngón." },
+                    { q: "[Bài 2 - Câu 2] Hai phím có gờ giúp định vị thường là:", opts: ["F và J", "A và Z", "Enter và Space", "Ctrl và Alt"], ans: 0, exp: "Trên bàn phím, hai phím F và J có gờ nổi giúp hai ngón trỏ định vị đúng vị trí mà không cần nhìn bàn phím." },
+                    { q: "[Bài 2 - Câu 3] Theo em, hàng phím nào dưới đây chứa các phím: Q, W, E, R?", opts: ["Hàng phím trên", "Hàng phím dưới", "Hàng phím cơ sở", "Hàng phím chứa dấu cách"], ans: 0, exp: "Các phím Q, W, E, R nằm ở hàng phím trên (ngay phía trên hàng phím cơ sở)." },
+                    { q: "[Bài 3 - Câu 1] Trang web có thể chứa những dạng thông tin nào?", opts: ["Văn bản, hình ảnh, âm thanh, video và siêu liên kết", "Chỉ văn bản", "Chỉ hình ảnh", "Chỉ số"], ans: 0, exp: "Trang web chứa đa dạng thông tin: văn bản, hình ảnh, âm thanh, video và siêu liên kết." },
+                    { q: "[Bài 3 - Câu 2] Địa chỉ trang web giúp:", opts: ["In tài liệu", "Tăng âm lượng", "Tắt máy tính", "Xác định và truy cập trang web"], ans: 3, exp: "Mỗi trang web có một địa chỉ riêng giúp trình duyệt xác định và truy cập đúng trang web đó." },
+                    { q: "[Bài 3 - Câu 3] Các trang trong cùng một website thường có điểm chung nào?", opts: ["Thuộc cùng một website và có liên kết với nhau", "Luôn có cùng nội dung", "Chỉ có hình ảnh", "Không thể chuyển qua lại"], ans: 0, exp: "Các trang trong cùng một website thuộc cùng hệ thống và có siêu liên kết để chuyển qua lại với nhau." },
+                    { q: "[Bài 4 - Câu 1] Để tìm thông tin trên Internet, em có thể dùng:", opts: ["Công cụ tìm kiếm", "Máy in", "Loa", "Bàn phím số riêng lẻ"], ans: 0, exp: "Ta sử dụng công cụ tìm kiếm (như Google, Bing...) để tìm thông tin trên Internet." },
+                    { q: "[Bài 4 - Câu 2] Từ khóa tìm kiếm nên:", opts: ["Là mật khẩu cá nhân", "Dài tùy ý, không liên quan", "Chỉ gồm dấu câu", "Ngắn gọn và liên quan đến nội dung cần tìm"], ans: 3, exp: "Từ khóa ngắn gọn, đúng trọng tâm giúp công cụ tìm kiếm trả về kết quả chính xác nhất." },
+                    { q: "[Bài 4 - Câu 3] Muốn tìm hiểu về cách làm chiếc lồng đèn trung thu, từ khóa phù hợp nhất là:", opts: ["Cách làm lồng đèn trung thu", "Bàn học của em", "Trò chơi đua xe", "Mật khẩu email"], ans: 0, exp: "Từ khóa 'Cách làm lồng đèn trung thu' nêu trực tiếp nội dung cần tìm." },
+                    { q: "[Bài 5 - Câu 1] Tệp (file) dùng để:", opts: ["Lưu trữ thông tin/dữ liệu", "Phát điện", "Điều khiển chuột", "Kết nối dây mạng"], ans: 0, exp: "Tệp (file) là đơn vị cơ bản dùng để lưu trữ thông tin/dữ liệu trên máy tính." },
+                    { q: "[Bài 5 - Câu 2] Thư mục dùng để:", opts: ["Chứa và sắp xếp tệp, thư mục con", "Chỉ phát âm thanh", "Thay thế màn hình", "Tăng tốc Internet"], ans: 0, exp: "Thư mục giống như ngăn tủ dùng để chứa và sắp xếp các tệp và thư mục con." },
+                    { q: "[Bài 5 - Câu 3] Thao tác đổi tên tệp có tác dụng:", opts: ["Thay đổi tên gọi của tệp", "Xoá nội dung tệp", "Tắt máy", "In tệp"], ans: 0, exp: "Đổi tên (Rename) chỉ thay đổi tên gọi của tệp, không làm mất nội dung bên trong." },
+                    { q: "[Bài 6 - Câu 1] Khi muốn cài đặt hoặc sử dụng phần mềm mới, em cần:", opts: ["Được cha mẹ/giáo viên hoặc người có trách nhiệm cho phép", "Tự ý tải mọi phần mềm", "Tắt phần mềm bảo vệ", "Mượn tài khoản người lạ"], ans: 0, exp: "Học sinh cần xin phép cha mẹ, thầy cô trước khi cài đặt hoặc dùng phần mềm mới để đảm bảo an toàn." },
+                    { q: "[Bài 6 - Câu 2] Phần mềm có bản quyền là phần mềm:", opts: ["Được chủ sở hữu bảo vệ quyền sử dụng theo quy định", "Luôn miễn phí", "Không cần tác giả", "Có thể sao chép tùy ý"], ans: 0, exp: "Phần mềm có bản quyền được pháp luật và chủ sở hữu bảo vệ quyền sử dụng theo quy định." },
+                    { q: "[Bài 6 - Câu 3] Trên máy của An có các phần mềm như sau: Word, Unikey, Kiran’s Typing Tutor, Kids Games Learning, đâu là phần mềm không miễn phí?", opts: ["Unikey", "Kiran’s Typing Tutor", "Word", "Kids Games Learning"], ans: 2, exp: "Microsoft Word là phần mềm thương mại có bản quyền (không miễn phí), các phần mềm còn lại miễn phí." },
+                    { q: "[Bài 7 - Câu 1] Phần mềm trình chiếu dùng để:", opts: ["Tạo và trình bày nội dung theo các trang chiếu", "Chỉ tính toán", "Quét virus", "Điều khiển máy in"], ans: 0, exp: "Phần mềm trình chiếu dùng để tạo và trình bày nội dung theo từng trang chiếu (slide)." },
+                    { q: "[Bài 7 - Câu 2] Biểu tượng đặc trưng của phần mềm trình chiếu Microsoft PowerPoint là gì?", opts: ["Chữ W màu xanh dương", "Chữ X màu xanh lá", "Hình bông hoa nhiều màu", "Chữ P màu cam"], ans: 3, exp: "PowerPoint có biểu tượng chữ P màu cam (Word là W xanh dương, Excel là X xanh lá)." },
+                    { q: "[Bài 7 - Câu 3] Để thêm trang chiếu mới, trong thẻ Home em sử dụng lệnh nào?", opts: ["New Slide", "Delete", "Print", "Close"], ans: 0, exp: "Lệnh New Slide trong thẻ Home dùng để chèn thêm một trang chiếu mới." },
+                    { q: "[Bài 8 - Câu 1] Định dạng văn bản có thể thay đổi:", opts: ["Phông chữ, cỡ chữ, màu chữ", "Kích thước bàn phím", "Tốc độ Internet", "Độ dài dây nguồn"], ans: 0, exp: "Định dạng văn bản giúp thay đổi phông chữ, cỡ chữ, màu chữ, kiểu chữ (đậm, nghiêng, gạch chân)." },
+                    { q: "[Bài 8 - Câu 2] Muốn làm chữ đậm, em dùng nút lệnh:", opts: ["B", "I", "U", "X"], ans: 0, exp: "Nút lệnh B (Bold) dùng để in đậm văn bản." },
+                    { q: "[Bài 8 - Câu 3] Trên trang chiếu, để đổi màu chữ của tiêu đề sang màu đỏ, em nên dùng công cụ nào trong nhóm lệnh Font:", opts: ["Nút lệnh B", "Nút lệnh I", "Nút lệnh Font Color", "Nút lệnh Center"], ans: 2, exp: "Nút lệnh Font Color (chữ A có vạch màu bên dưới) dùng để đổi màu chữ." }
+                ],
+                fill: [
+                    { q: "Hai phím có gờ trên hàng phím cơ sở giúp đặt hai ngón trỏ làm mốc là phím _______ và J.", ans: "F", exp: "Theo Bài 2: Hai phím có gờ là F và J." },
+                    { q: "Để thêm trang chiếu mới trong PowerPoint, ở thẻ Home em chọn lệnh _______.", ans: "New Slide", exp: "Theo Bài 7: Lệnh New Slide dùng để thêm trang chiếu mới." },
+                    { q: "Phần mềm luyện gõ bàn phím được hướng dẫn trong bài thực hành Bài 2 có tên là _______ Typing Tutor.", ans: "Kirans", alt: ["Kiran's", "Kiran"], exp: "Theo Thực hành Bài 2: Phần mềm Kirans Typing Tutor." },
+                    { q: "Trong bài thực hành PowerPoint chủ đề 'Cảnh đẹp quê hương', em lưu tệp theo quy tắc tên: _______.", ans: "HoTen_Lop4.pptx", alt: ["HoTen_Lop4"], exp: "Theo Thực hành Bài 7: Lưu tệp theo tên HoTen_Lop4.pptx." },
+                    { q: "Trong nhóm lệnh Font, nút lệnh _______ dùng để đổi màu chữ trên trang chiếu.", ans: "Font Color", exp: "Theo Bài 8: Nút lệnh Font Color dùng để đổi màu chữ." }
+                ],
+                essay: [
+                    { q: "[Thực hành Bài 5] Em hãy mô tả cấu trúc cây thư mục cần tạo trong ổ đĩa D:\\ theo đúng đề cương ôn tập Tin học?", keywords: ["D:\\", "Họ và tên_Lớp", "Môn Toán", "Bài tập 1", "Môn Tin Học"], sample: "Cấu trúc cây thư mục trong ổ D:\\:\nD:\\\n└── Họ và tên_Lớp (VD: Nguyễn Văn A_4.1)\n    ├── Môn Toán\n    │   └── Bài tập 1\n    └── Môn Tin Học", exp: "Kiến thức phần Thực hành Bài 5 đề cương Tin học." },
+                    { q: "[Thực hành Bài 7 & 8] Em hãy trình bày các yêu cầu định dạng cho Slide 1 và Slide 2 của bài trình chiếu 'Cảnh đẹp quê hương'?", keywords: ["Times New Roman", "50", "20", "xanh lá", "xanh dương", "Star Bullets", "Desktop"], sample: "- Slide 1: Phông chữ Times New Roman, kích cỡ chữ tiêu đề: 50 (màu xanh lá), kích cỡ chữ nội dung: 20 (màu xanh dương).\n- Slide 2: Phông chữ Times New Roman, kích cỡ chữ tiêu đề: 50 (màu xanh lá), kích cỡ chữ nội dung: 20 (màu đỏ), tạo danh sách dấu đầu dòng Star Bullets (Nhà thờ Đức Bà Sài Gòn, Dinh Độc Lập, Bến Bạch Đằng, Chợ Bến Thành), chèn hình ảnh từ Desktop\\ thư mục Ảnh.", exp: "Kiến thức phần Thực hành Bài 7 và Bài 8 đề cương Tin học." },
+                    { q: "[Thực hành Bài 2] Em hãy nêu các bước thực hành luyện gõ bàn phím đúng cách với phần mềm Kirans Typing Tutor?", keywords: ["Kirans Typing Tutor", "hàng cơ sở", "hàng trên", "30", "40 từ"], sample: "Mở phần mềm luyện gõ (Kirans Typing Tutor). Luyện gõ các phím ở hàng cơ sở và hàng trên theo hướng dẫn; sau đó gõ một đoạn văn ngắn khoảng 30–40 từ.", exp: "Kiến thức phần Thực hành Bài 2 đề cương Tin học." },
+                    { q: "Phân biệt sự khác nhau giữa Tệp (file) và Thư mục (folder), đồng thời nêu tác dụng của thao tác đổi tên tệp (Bài 5)?", keywords: ["lưu trữ thông tin", "chứa và sắp xếp", "thư mục con", "thay đổi tên gọi"], sample: "- Tệp (file) dùng để lưu trữ thông tin/dữ liệu.\n- Thư mục dùng để chứa và sắp xếp tệp, thư mục con.\n- Thao tác đổi tên tệp có tác dụng thay đổi tên gọi của tệp.", exp: "Kiến thức Bài 5 đề cương Tin học." },
+                    { q: "Thế nào là phần mềm có bản quyền? Khi muốn cài đặt phần mềm mới trên máy tính, em cần làm gì và vì sao (Bài 6)?", keywords: ["chủ sở hữu", "bảo vệ quyền sử dụng", "cha mẹ", "giáo viên", "cho phép"], sample: "- Phần mềm có bản quyền là phần mềm được chủ sở hữu bảo vệ quyền sử dụng theo quy định.\n- Khi muốn cài đặt hoặc sử dụng phần mềm mới, em cần được cha mẹ/giáo viên hoặc người có trách nhiệm cho phép để tránh vi phạm bản quyền và tránh virus gây hại cho máy tính.", exp: "Kiến thức Bài 6 đề cương Tin học." }
+                ]
+            },
+
+            // ---------------------------------------------------------------------
+            // MÔN 5: TIẾNG ANH (Bao phủ 100% Từ vựng, Mẫu câu Unit 1-9 & 5 dạng bài tập mục VI)
+            // ---------------------------------------------------------------------
+            tienganh: {
+                mcq: [
+                    // Bao phủ dạng 3 (Choose the correct word) + mẫu câu Unit 1-9 + giới từ in/on/at
+                    { q: "What time do you __________ to school? (Mục VI.3 - Câu 1)", opts: ["go", "goes", "do", "going"], ans: 0, exp: "Sau trợ động từ 'do' trong câu hỏi 'What time do you...?', động từ giữ nguyên mẫu là 'go'." },
+                    { q: "I have English and music __________ Tuesdays. (Mục VI.3 - Câu 2)", opts: ["in", "on", "at", "from"], ans: 1, exp: "Quy tắc giới từ: 'on' + thứ trong tuần (on Tuesdays)." },
+                    { q: "Our sports day is in __________. (Mục VI.3 - Câu 3)", opts: ["May", "at", "in", "on"], ans: 0, exp: "Sau giới từ 'in' là tên tháng: 'in May' (vào tháng Năm)." },
+                    { q: "I have Vietnamese and __________ every school day. (Mục VI.3 - Câu 4)", opts: ["art", "in", "May", "at"], ans: 0, exp: "Cần một danh từ chỉ môn học song song với 'Vietnamese' -> 'art' (môn Mĩ thuật)." },
+                    { q: "I __________ up at 5 o’clock. (Mục VI.3 - Câu 5)", opts: ["got", "get", "had", "gets"], ans: 1, exp: "Thì hiện tại đơn diễn tả thói quen hằng ngày với chủ ngữ 'I' dùng động từ nguyên mẫu 'get' (get up: thức dậy)." },
+                    { q: "Where's she from? - __________ from Japan. (Unit 1)", opts: ["He's", "She's", "I'm", "They're"], ans: 1, exp: "Câu hỏi dùng đại từ 'she' (cô ấy) nên câu trả lời phải là 'She's from Japan'." },
+                    { q: "When's your birthday? - It's __________ May. (Unit 4)", opts: ["on", "at", "in", "to"], ans: 2, exp: "Quy tắc giới từ: 'in' + tháng (in May)." },
+                    { q: "I get up __________ six o'clock every morning. (Unit 2)", opts: ["in", "on", "at", "by"], ans: 2, exp: "Quy tắc giới từ: 'at' + giờ (at six o'clock)." },
+                    { q: "Can he play the piano? - No, he __________, but he can swim. (Unit 5)", opts: ["can", "can't", "isn't", "don't"], ans: 1, exp: "Câu trả lời phủ định 'No' đi với 'can't' (No, he can't)." },
+                    { q: "Why do you like English? - __________ I want to be an English teacher. (Unit 8)", opts: ["What", "When", "Because", "Where"], ans: 2, exp: "Câu hỏi 'Why' (Tại sao) luôn trả lời bắt đầu bằng 'Because' (Bởi vì)." }
+                ],
+                fill: [
+                    // Bao phủ dạng 1 (Listen & write) & dạng 2 (Look & write) trong Mục VI
+                    { q: "[Look & write - Mục VI.2.1] You eat this at a birthday party. It is made of potatoes (5 letters): _______", ans: "chips", exp: "Món ăn làm từ khoai tây trong tiệc sinh nhật là 'chips' (khoai tây chiên)." },
+                    { q: "[Look & write - Mục VI.2.2] A subject where you can draw and paint (3 letters): _______", ans: "art", exp: "Môn học vẽ và tô màu là 'art' (môn Mĩ thuật)." },
+                    { q: "[Listen & write - Mục VI.1.1] Nghe và điền từ vào chỗ trống: 'I get up at _______ o'clock.' (Gợi ý: six)", ans: "six", audio: "I get up at six o'clock.", exp: "Câu nghe chuẩn: 'I get up at six o'clock.' (Mình thức dậy lúc 6 giờ đúng)." },
+                    { q: "[Listen & write - Mục VI.1.2] Nghe và điền từ vào chỗ trống: 'My birthday is in _______.' (Gợi ý: May)", ans: "May", audio: "My birthday is in May.", exp: "Câu nghe chuẩn: 'My birthday is in May.' (Sinh nhật của mình vào tháng Năm)." },
+                    { q: "[Listen & write - Mục VI.1.4 & 1.5] Nghe và điền 1 từ: 'My favourite subject is _______.' (Gợi ý: English / IT / art)", ans: "English", alt: ["IT", "art", "music", "maths", "science"], audio: "My favourite subject is English.", exp: "Câu nghe: 'My favourite subject is English.' (Môn học yêu thích của mình là Tiếng Anh)." }
+                ],
+                essay: [
+                    // Bao phủ đầy đủ dạng 4 (Read and complete) & dạng 5 (Reorder sentences 1-6) trong Mục VI
+                    {
+                        q: "[Mục VI.4 - Read and complete] Điền 5 từ cho sẵn (Viet Nam | buildings | Mondays | painter | play) theo đúng thứ tự (1) đến (5) vào đoạn văn sau:\nHello, my name is Nam. I am from (1) ______. My school is in the town. There are four (2) ______ and a big playground. I go to school from (3) ______ to Fridays. My favourite subject is art because I want to be a (4) ______. At break time, I usually (5) ______ football with my friends.",
+                        keywords: ["Viet Nam", "buildings", "Mondays", "painter", "play"],
+                        sample: "Thứ tự 5 từ điền đúng:\n(1) Viet Nam\n(2) buildings\n(3) Mondays\n(4) painter\n(5) play",
+                        exp: "Đáp án chuẩn Mục VI.4 đề cương Tiếng Anh 4."
+                    },
+                    {
+                        q: "[Mục VI.5 - Reorder Câu 1 & 2] Sắp xếp các từ sau thành câu hoàn chỉnh:\n1. birthday / your / When / is / ?\n2. English / I / art / Thursday. / on / have / and /",
+                        keywords: ["When is your birthday?", "I have English and art on Thursday."],
+                        sample: "1. When is your birthday?\n2. I have English and art on Thursday. (hoặc: I have art and English on Thursday.)",
+                        exp: "Đáp án chuẩn Mục VI.5 (Câu 1 và Câu 2) đề cương Tiếng Anh 4."
+                    },
+                    {
+                        q: "[Mục VI.5 - Reorder Câu 3 & 4] Sắp xếp các từ sau thành câu hoàn chỉnh:\n3. you / What / time / do / up / get / ?\n4. subjects / What / you / today / have / do / ?",
+                        keywords: ["What time do you get up?", "What subjects do you have today?"],
+                        sample: "3. What time do you get up?\n4. What subjects do you have today?",
+                        exp: "Đáp án chuẩn Mục VI.5 (Câu 3 và Câu 4) đề cương Tiếng Anh 4."
+                    },
+                    {
+                        q: "[Mục VI.5 - Reorder Câu 5 & 6] Sắp xếp các từ sau thành câu hoàn chỉnh:\n5. do / you / Why / like / English?\n6. Because / I / to be / want / an / English / teacher.",
+                        keywords: ["Why do you like English?", "Because I want to be an English teacher."],
+                        sample: "5. Why do you like English?\n6. Because I want to be an English teacher.",
+                        exp: "Đáp án chuẩn Mục VI.5 (Câu 5 và Câu 6) đề cương Tiếng Anh 4."
+                    },
+                    {
+                        q: "[Speaking & Writing - Mục III.4] Viết 3–4 câu tiếng Anh giới thiệu về bản thân em (tên, quê quán, giờ thức dậy, môn học yêu thích và nghề nghiệp mơ ước)?",
+                        keywords: ["My name is", "from Viet Nam", "get up at", "favourite subject", "want to be"],
+                        sample: "Mẫu tham khảo:\nHello, my name is Duy. I am from Viet Nam. I get up at six o'clock. My favourite subject is English because I want to be an English teacher.",
+                        exp: "Vận dụng tổng hợp mẫu câu Unit 1, Unit 2 và Unit 8."
+                    }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 4. TẠO 5 ĐỀ KIỂM TRA CHO MỖI MÔN (5 MÔN x 5 ĐỀ = 25 ĐỀ, PHỦ 100% CÂU HỎI)
+        // =========================================================================
+        const EXAM_SETS = {};
+
+        function buildAllExamSets() {
+            SUBJECTS.forEach(sub => {
+                const bank = QUESTION_BANK[sub.id];
+                EXAM_SETS[sub.id] = [];
+                for (let setIdx = 0; setIdx < 5; setIdx++) {
+                    // Phân bổ xoay vòng đảm bảo 100% câu trắc nghiệm, điền từ, tự luận xuất hiện đầy đủ qua 5 đề
+                    const mcqList = [];
+                    const totalMcq = bank.mcq.length;
+                    const mcqPerSet = Math.max(5, Math.ceil(totalMcq / 2)); // Mỗi đề 5 - 6 câu trắc nghiệm
+                    for (let i = 0; i < mcqPerSet; i++) {
+                        mcqList.push(bank.mcq[(setIdx * 2 + i) % totalMcq]);
+                    }
+
+                    // Mỗi đề 3 câu điền từ (phủ hết 5 câu ngân hàng qua 5 đề)
+                    const fillList = [];
+                    for (let i = 0; i < 3; i++) {
+                        fillList.push(bank.fill[(setIdx + i) % bank.fill.length]);
+                    }
+
+                    // Mỗi đề 2 câu tự luận văn bản (phủ hết 5 câu tự luận qua 5 đề)
+                    const essayList = [];
+                    for (let i = 0; i < 2; i++) {
+                        essayList.push(bank.essay[(setIdx + i) % bank.essay.length]);
+                    }
+
+                    EXAM_SETS[sub.id].push({
+                        setNumber: setIdx + 1,
+                        mcq: mcqList,
+                        fill: fillList,
+                        essay: essayList
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. HÀM PHÁT ÂM TIẾNG ANH (WEB SPEECH API)
+        // =========================================================================
+        function speakEnglish(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9; // Tốc độ vừa phải cho học sinh lớp 4
+                    window.speechSynthesis.speak(utterance);
+                    showToast(`Đang đọc: "${text}"`);
+                } else {
+                    showToast("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói.");
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // =========================================================================
+        // 6. ĐIỀU HƯỚNG GIAO DIỆN & RENDER PHẦN 1: ÔN TẬP TRỰC QUAN
+        // =========================================================================
+        function renderSubjectBar() {
+            const bar = document.getElementById('subject-bar');
+            bar.innerHTML = SUBJECTS.map(sub => {
+                const isActive = sub.id === currentSubject;
+                const activeClasses = `bg-${sub.color}-600 text-white shadow-md`;
+                const inactiveClasses = `bg-slate-100 text-slate-700 hover:bg-slate-200`;
+                return `
+                    <button onclick="selectSubject('${sub.id}')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0 transition flex items-center gap-1.5 sm:gap-2 ${isActive ? activeClasses : inactiveClasses}">
+                        <i class="fa-solid ${sub.icon}"></i>
+                        <span>${sub.name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchMainMode(mode) {
+            currentMode = mode;
+            const tabReview = document.getElementById('tab-review');
+            const tabExam = document.getElementById('tab-exam');
+            const secReview = document.getElementById('section-review');
+            const secExam = document.getElementById('section-exam');
+            const revControls = document.getElementById('review-controls');
+
+            if (mode === 'review') {
+                tabReview.className = "px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-base transition flex items-center gap-1.5 sm:gap-2 bg-amber-400 text-slate-900 shadow-md";
+                tabExam.className = "px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-base transition flex items-center gap-1.5 sm:gap-2 bg-white/15 hover:bg-white/25 text-white";
+                secReview.classList.remove('hidden');
+                secExam.classList.add('hidden');
+                revControls.classList.remove('hidden');
+                renderReviewContent();
+            } else {
+                tabExam.className = "px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-base transition flex items-center gap-1.5 sm:gap-2 bg-amber-400 text-slate-900 shadow-md";
+                tabReview.className = "px-3 sm:px-4 py-2 rounded-xl font-extrabold text-xs sm:text-base transition flex items-center gap-1.5 sm:gap-2 bg-white/15 hover:bg-white/25 text-white";
+                secReview.classList.add('hidden');
+                secExam.classList.remove('hidden');
+                revControls.classList.add('hidden');
+                renderExamInterface();
+            }
+        }
+
+        function selectSubject(subId) {
+            currentSubject = subId;
+            currentExamSet = 0;
+            renderSubjectBar();
+            if (currentMode === 'review') {
+                renderReviewContent();
+            } else {
+                renderExamInterface();
+            }
+        }
+
+        function toggleAllBlur(shouldBlur) {
+            isBlurAll = shouldBlur;
+            const elements = document.querySelectorAll('.toggleable-answer');
+            elements.forEach(el => {
+                if (shouldBlur) {
+                    el.classList.add('blur-answer');
+                    el.classList.remove('revealed');
+                } else {
+                    el.classList.remove('blur-answer');
+                    el.classList.add('revealed');
+                }
+            });
+            showToast(shouldBlur ? "Đã che các ý chính! Bé hãy bấm vào từng dòng để tự kiểm tra trí nhớ nhé." : "Đã hiển thị toàn bộ nội dung ôn tập.");
+        }
+
+        function revealSingle(el) {
+            if (el.classList.contains('blur-answer')) {
+                el.classList.remove('blur-answer');
+                el.classList.add('revealed');
+            }
+        }
+
+        function renderReviewContent() {
+            const container = document.getElementById('section-review');
+            const lessons = REVIEW_DATA[currentSubject] || [];
+
+            container.innerHTML = lessons.map((lesson, idx) => {
+                // Render sơ đồ quy trình nếu có
+                let diagramHtml = '';
+                if (lesson.diagram && lesson.diagram.length > 0) {
+                    diagramHtml = `
+                        <div class="bg-${lesson.color}-50 border border-${lesson.color}-200 rounded-2xl p-3.5 sm:p-4 my-4">
+                            <div class="text-xs font-black uppercase tracking-wider text-${lesson.color}-700 mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-diagram-project"></i> Sơ đồ quy trình trực quan
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+                                ${lesson.diagram.map((step, sIdx) => `
+                                    <div class="bg-white border-2 border-${lesson.color}-400 text-slate-800 px-3.5 py-2 rounded-xl font-extrabold text-sm shadow-sm toggleable-answer ${isBlurAll ? 'blur-answer' : ''}" onclick="revealSingle(this)">
+                                        ${step}
+                                    </div>
+                                    ${sIdx < lesson.diagram.length - 1 ? `<i class="fa-solid fa-arrow-down sm:fa-arrow-right text-${lesson.color}-500 font-bold self-center"></i>` : ''}
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Render nhóm từ vựng tiếng Anh nếu có
+                let vocabHtml = '';
+                if (lesson.vocabGroups) {
+                    vocabHtml = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mt-4">
+                            ${lesson.vocabGroups.map(vg => `
+                                <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-3.5 sm:p-4">
+                                    <h4 class="font-extrabold text-rose-700 text-sm mb-3 border-b border-rose-200 pb-1.5">${vg.unit}</h4>
+                                    <div class="space-y-2">
+                                        ${vg.words.map(w => `
+                                            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-rose-100 shadow-sm">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <button onclick="speakEnglish('${w.en.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-500 text-rose-600 hover:text-white transition flex items-center justify-center shrink-0" title="Nghe phát âm">
+                                                        <i class="fa-solid fa-volume-high text-xs"></i>
+                                                    </button>
+                                                    <span class="font-extrabold text-slate-800 text-sm break-words">${w.en}</span>
+                                                </div>
+                                                <span class="text-sm font-bold text-slate-600 text-right shrink-0 toggleable-answer ${isBlurAll ? 'blur-answer' : ''}" onclick="revealSingle(this)">${w.vi}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                // Render mẫu câu tiếng Anh nếu có
+                let sentencesHtml = '';
+                if (lesson.sentences) {
+                    sentencesHtml = `
+                        <div class="space-y-2.5 mt-4">
+                            ${lesson.sentences.map(s => `
+                                <div class="bg-slate-50 hover:bg-rose-50/40 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition">
+                                    <div class="flex items-center gap-2.5">
+                                        <button onclick="speakEnglish('${s.en.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-full bg-rose-500 hover:bg-rose-600 text-white shadow transition flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-volume-high text-sm"></i>
+                                        </button>
+                                        <span class="font-extrabold text-slate-800 text-sm sm:text-base">${s.en}</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-rose-700 bg-rose-50 px-3 py-1 rounded-lg toggleable-answer ${isBlurAll ? 'blur-answer' : ''}" onclick="revealSingle(this)">${s.vi}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                // Render các khối kiến thức tiêu chuẩn
+                let blocksHtml = '';
+                if (lesson.blocks) {
+                    blocksHtml = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mt-4">
+                            ${lesson.blocks.map(b => `
+                                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 hover:border-${lesson.color}-300 transition">
+                                    <h4 class="font-extrabold text-${lesson.color}-700 text-base mb-2.5 flex items-start gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-${lesson.color}-500 mt-2 shrink-0"></span>
+                                        <span>${b.heading}</span>
+                                    </h4>
+                                    <ul class="space-y-2 text-sm sm:text-base text-slate-700 leading-relaxed">
+                                        ${b.items.map(item => `
+                                            <li class="pl-3 border-l-2 border-${lesson.color}-200 toggleable-answer ${isBlurAll ? 'blur-answer' : ''}" onclick="revealSingle(this)">
+                                                ${item}
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <article class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-${lesson.color}-100 text-${lesson.color}-800">
+                                ${lesson.badge}
+                            </span>
+                            <span class="text-xs font-bold text-slate-400">Bài ${idx + 1} / ${lessons.length}</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-black text-slate-800 mt-2">${lesson.title}</h3>
+                        ${diagramHtml}
+                        ${vocabHtml}
+                        ${sentencesHtml}
+                        ${blocksHtml}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 7. RENDER PHẦN 2: BÀI KIỂM TRA (5 ĐỀ / MÔN) & CHẤM ĐIỂM GIẢI THÍCH
+        // =========================================================================
+        function renderExamInterface() {
+            const subObj = SUBJECTS.find(s => s.id === currentSubject);
+            document.getElementById('exam-subject-title').innerText = `Đề kiểm tra môn: ${subObj.name}`;
+
+            // Render 5 nút chọn đề
+            const setBtns = document.getElementById('exam-set-buttons');
+            setBtns.innerHTML = [0, 1, 2, 3, 4].map(idx => {
+                const active = idx === currentExamSet;
+                return `
+                    <button onclick="selectExamSet(${idx})" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm transition ${active ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                        Đề số ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+
+            resetCurrentExam();
+        }
+
+        function selectExamSet(idx) {
+            currentExamSet = idx;
+            renderExamInterface();
+        }
+
+        function resetCurrentExam() {
+            document.getElementById('exam-result-banner').classList.add('hidden');
+            const examData = EXAM_SETS[currentSubject][currentExamSet];
+            const container = document.getElementById('exam-questions-container');
+
+            let html = '';
+
+            // --- PHẦN I: TRẮC NGHIỆM (A, B, C, D) ---
+            html += `
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="px-3 py-1 rounded-xl bg-blue-100 text-blue-800 font-black text-xs sm:text-sm">PHẦN I</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">Trắc nghiệm (Chọn đáp án đúng nhất A, B, C hoặc D)</h3>
+                    </div>
+                    <div class="space-y-4 sm:space-y-5">
+                        ${examData.mcq.map((item, qIdx) => `
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="mcq-card-${qIdx}">
+                                <p class="font-extrabold text-slate-800 text-base mb-3">
+                                    <span class="text-blue-600">Câu ${qIdx + 1}:</span> ${item.q}
+                                </p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                    ${item.opts.map((opt, oIdx) => {
+                                        const letter = ['A', 'B', 'C', 'D'][oIdx];
+                                        return `
+                                            <label class="flex items-start gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-400 cursor-pointer transition" id="mcq-opt-${qIdx}-${oIdx}">
+                                                <input type="radio" name="mcq_${qIdx}" value="${oIdx}" class="mt-1 w-4 h-4 text-blue-600 shrink-0">
+                                                <span class="text-sm sm:text-base font-semibold text-slate-700"><strong>${letter}.</strong> ${opt}</span>
+                                            </label>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                <div id="mcq-exp-${qIdx}" class="hidden mt-3 p-3.5 rounded-xl text-sm font-semibold"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // --- PHẦN II: TỰ LUẬN ĐIỀN TỪ ---
+            html += `
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-black text-xs sm:text-sm">PHẦN II</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">Tự luận điền từ thích hợp vào chỗ trống</h3>
+                    </div>
+                    <div class="space-y-4">
+                        ${examData.fill.map((item, fIdx) => `
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="fill-card-${fIdx}">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                    <p class="font-extrabold text-slate-800 text-base">
+                                        <span class="text-amber-600">Câu ${fIdx + 1}:</span> ${item.q}
+                                    </p>
+                                    ${item.audio ? `
+                                        <button type="button" onclick="speakEnglish('${item.audio.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
+                                            <i class="fa-solid fa-volume-high"></i> Nghe câu mẫu
+                                        </button>
+                                    ` : ''}
+                                </div>
+                                <input type="text" id="fill-input-${fIdx}" placeholder="Nhập từ còn thiếu vào đây..." class="w-full sm:w-96 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none font-bold text-slate-800 bg-white">
+                                <div id="fill-exp-${fIdx}" class="hidden mt-3 p-3.5 rounded-xl text-sm font-semibold"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // --- PHẦN III: TỰ LUẬN NHẬP DẠNG VĂN BẢN ---
+            html += `
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs sm:text-sm">PHẦN III</span>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">Tự luận nhập dạng văn bản (Trình bày câu trả lời của em)</h3>
+                    </div>
+                    <div class="space-y-4">
+                        ${examData.essay.map((item, eIdx) => `
+                            <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="essay-card-${eIdx}">
+                                <p class="font-extrabold text-slate-800 text-base mb-2.5 whitespace-pre-line">
+                                    <span class="text-emerald-600">Câu ${eIdx + 1}:</span> ${item.q}
+                                </p>
+                                <textarea id="essay-input-${eIdx}" rows="4" placeholder="Em hãy gõ câu trả lời chi tiết vào đây..." class="w-full p-3.5 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-semibold text-slate-800 bg-white"></textarea>
+                                <div id="essay-exp-${eIdx}" class="hidden mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function normalizeText(str) {
+            return (str || "").toLowerCase().trim().replace(/[.,!?;:"'()]/g, "").replace(/\s+/g, " ");
+        }
+
+        function submitExam() {
+            const examData = EXAM_SETS[currentSubject][currentExamSet];
+            let earnedPoints = 0;
+            let maxPoints = 0;
+
+            // 1. Chấm Phần I: Trắc nghiệm (Mỗi câu 1 điểm)
+            examData.mcq.forEach((item, qIdx) => {
+                maxPoints += 1;
+                const selected = document.querySelector(`input[name="mcq_${qIdx}"]:checked`);
+                const expBox = document.getElementById(`mcq-exp-${qIdx}`);
+                const card = document.getElementById(`mcq-card-${qIdx}`);
+                const correctLetter = ['A', 'B', 'C', 'D'][item.ans];
+
+                // Tô màu đáp án đúng
+                const correctLabel = document.getElementById(`mcq-opt-${qIdx}-${item.ans}`);
+                correctLabel.classList.add('border-emerald-500', 'bg-emerald-50');
+
+                expBox.classList.remove('hidden');
+                if (selected && parseInt(selected.value) === item.ans) {
+                    earnedPoints += 1;
+                    card.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                    expBox.className = "mt-3 p-3.5 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                    expBox.innerHTML = `<div class="font-black text-emerald-700 mb-1"><i class="fa-solid fa-circle-check"></i> CHÍNH XÁC! (Đáp án ${correctLetter})</div><div><strong>Giải thích ghi nhớ:</strong> ${item.exp}</div>`;
+                } else {
+                    if (selected) {
+                        const wrongLabel = document.getElementById(`mcq-opt-${qIdx}-${selected.value}`);
+                        wrongLabel.classList.add('border-rose-500', 'bg-rose-50');
+                    }
+                    card.classList.add('border-rose-400', 'bg-rose-50/30');
+                    const userChoiceText = selected ? `Em đã chọn đáp án ${['A', 'B', 'C', 'D'][selected.value]}.` : `Em chưa chọn đáp án cho câu này.`;
+                    expBox.className = "mt-3 p-3.5 rounded-xl text-sm font-semibold bg-rose-100 text-rose-900 border border-rose-300";
+                    expBox.innerHTML = `<div class="font-black text-rose-700 mb-1"><i class="fa-solid fa-circle-xmark"></i> CHƯA ĐÚNG! ${userChoiceText} Đáp án đúng là ${correctLetter}.</div><div><strong>Giải thích chi tiết:</strong> ${item.exp}</div>`;
+                }
+            });
+
+            // 2. Chấm Phần II: Tự luận điền từ (Mỗi câu 1 điểm)
+            examData.fill.forEach((item, fIdx) => {
+                maxPoints += 1;
+                const userVal = document.getElementById(`fill-input-${fIdx}`).value;
+                const normUser = normalizeText(userVal);
+                const validAnswers = [item.ans, ...(item.alt || [])].map(a => normalizeText(a));
+                const expBox = document.getElementById(`fill-exp-${fIdx}`);
+                const card = document.getElementById(`fill-card-${fIdx}`);
+
+                expBox.classList.remove('hidden');
+                if (normUser && validAnswers.includes(normUser)) {
+                    earnedPoints += 1;
+                    card.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                    expBox.className = "mt-3 p-3.5 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                    expBox.innerHTML = `<div class="font-black text-emerald-700 mb-1"><i class="fa-solid fa-circle-check"></i> ĐIỀN TỪ CHÍNH XÁC! ("${item.ans}")</div><div><strong>Giải thích:</strong> ${item.exp}</div>`;
+                } else {
+                    card.classList.add('border-rose-400', 'bg-rose-50/30');
+                    expBox.className = "mt-3 p-3.5 rounded-xl text-sm font-semibold bg-rose-100 text-rose-900 border border-rose-300";
+                    expBox.innerHTML = `<div class="font-black text-rose-700 mb-1"><i class="fa-solid fa-circle-xmark"></i> CHƯA CHÍNH XÁC! Từ đúng cần điền là: <span class="underline">${item.ans}</span></div><div><strong>Giải thích:</strong> ${item.exp}</div>`;
+                }
+            });
+
+            // 3. Chấm Phần III: Tự luận văn bản theo từ khóa + Đối chiếu đáp án mẫu (Mỗi câu 2 điểm)
+            examData.essay.forEach((item, eIdx) => {
+                maxPoints += 2;
+                const userVal = document.getElementById(`essay-input-${eIdx}`).value;
+                const normUser = normalizeText(userVal);
+                const expBox = document.getElementById(`essay-exp-${eIdx}`);
+                const card = document.getElementById(`essay-card-${eIdx}`);
+
+                let matchedCount = 0;
+                item.keywords.forEach(kw => {
+                    if (normUser.includes(normalizeText(kw))) matchedCount++;
+                });
+
+                const ratio = item.keywords.length > 0 ? (matchedCount / item.keywords.length) : 0;
+                const pts = Math.round(ratio * 2 * 10) / 10;
+                earnedPoints += pts;
+
+                expBox.classList.remove('hidden');
+                if (ratio >= 0.6) {
+                    card.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                    expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 space-y-2";
+                    expBox.innerHTML = `
+                        <div class="font-black text-emerald-700"><i class="fa-solid fa-star"></i> BÀI LÀM TỐT! (Đạt ${pts}/2 điểm - Đủ ${matchedCount}/${item.keywords.length} ý chính)</div>
+                        <div class="bg-white/80 p-3 rounded-lg border border-emerald-200 whitespace-pre-line"><strong>Đáp án chuẩn theo đề cương để bé đối chiếu:</strong>\n${item.sample}</div>
+                        <div class="text-xs text-emerald-800"><strong>Ghi chú:</strong> ${item.exp}</div>
+                    `;
+                } else {
+                    card.classList.add('border-amber-400', 'bg-amber-50/30');
+                    expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-300 space-y-2";
+                    expBox.innerHTML = `
+                        <div class="font-black text-amber-800"><i class="fa-solid fa-lightbulb"></i> CẦN BỔ SUNG THÊM Ý! (Đạt ${pts}/2 điểm - Đúng ${matchedCount}/${item.keywords.length} từ khóa)</div>
+                        <div class="bg-white p-3 rounded-lg border border-amber-300 whitespace-pre-line text-slate-800"><strong>Đáp án mẫu đầy đủ theo đề cương (Bé đọc kỹ để ghi nhớ nhé):</strong>\n${item.sample}</div>
+                        <div class="text-xs text-amber-900"><strong>Ghi chú:</strong> ${item.exp}</div>
+                    `;
+                }
+            });
+
+            // Quy đổi điểm thang 10
+            const score10 = Math.round((earnedPoints / maxPoints) * 10 * 10) / 10;
+            let praise = "Cố gắng ôn lại phần thẻ ghi nhớ và làm lại đề nhé!";
+            if (score10 >= 9) praise = "XUẤT SẮC! Bé đã nắm vững kiến thức đề cương rồi!";
+            else if (score10 >= 7) praise = "GIỎI LẮM! Bé xem thêm phần giải thích các câu sai để đạt điểm 10 nhé!";
+            else if (score10 >= 5) praise = "ĐẠT YÊU CẦU! Bé hãy đọc kỹ phần giải thích bên dưới để ghi nhớ lâu hơn nhé!";
+
+            const banner = document.getElementById('exam-result-banner');
+            banner.classList.remove('hidden');
+            banner.innerHTML = `
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                    <div>
+                        <div class="text-xs uppercase font-black tracking-wider text-emerald-100">Kết quả chấm điểm tự động</div>
+                        <h3 class="text-2xl sm:text-3xl font-black mt-1">Điểm của bé: ${score10} / 10 điểm</h3>
+                        <p class="text-sm sm:text-base font-bold text-emerald-50 mt-1">${praise}</p>
+                    </div>
+                    <div class="bg-white/20 px-5 py-3 rounded-2xl text-center backdrop-blur-sm shrink-0">
+                        <div class="text-xs font-bold">Tổng điểm thô</div>
+                        <div class="text-xl font-black">${Math.round(earnedPoints * 10) / 10} / ${maxPoints}</div>
+                    </div>
+                </div>
+            `;
+
+            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // =========================================================================
+        // 8. TIỆN ÍCH XUẤT MÃ NHÚNG GOOGLE SITES & THÔNG BÁO
+        // =========================================================================
+        function openEmbedModal() {
+            const modal = document.getElementById('embed-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            document.getElementById('embed-code-preview').textContent = fullHtml.substring(0, 1500) + '\n... [Toàn bộ mã nguồn ứng dụng sẵn sàng sao chép] ...';
+        }
+
+        function closeEmbedModal() {
+            const modal = document.getElementById('embed-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('copy-status').classList.add('hidden');
+        }
+
+        function copyFullHtmlCode() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = fullHtml;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-status').classList.remove('hidden');
+                showToast("Đã sao chép toàn bộ mã HTML để dán vào Google Sites!");
+            } catch (err) {
+                showToast("Không thể sao chép tự động, thầy/cô vui lòng lưu tệp HTML này.");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').innerText = msg;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 9. KHỞI TẠO ỨNG DỤNG KHI TẢI TRANG
+        // =========================================================================
+        window.onload = function () {
+            buildAllExamSets();
+            renderSubjectBar();
+            renderReviewContent();
+        };
+    </script>
+</body>
+</html>
