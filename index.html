@@ -13,6 +13,7 @@
     <style>
         html {
             transition: font-size 0.2s ease;
+            scroll-behavior: smooth;
         }
         body {
             font-family: 'Nunito', sans-serif;
@@ -118,13 +119,18 @@
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 md:pb-0" id="subject-bar">
                 <!-- Các nút môn học được render bằng JS -->
             </div>
-            <div id="review-controls" class="flex items-center gap-2 shrink-0 self-end md:self-auto">
-                <button onclick="toggleAllBlur(true)" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
-                    <i class="fa-solid fa-eye-slash"></i> Che đáp án<span class="hidden sm:inline"> để tự dò bài</span>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-auto">
+                <button id="btn-stop-speech" onclick="stopSpeech()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 border border-rose-300 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-volume-xmark"></i> Dừng đọc
                 </button>
-                <button onclick="toggleAllBlur(false)" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
-                    <i class="fa-solid fa-eye"></i> Hiện tất cả
-                </button>
+                <div id="review-controls" class="flex items-center gap-2">
+                    <button onclick="toggleAllBlur(true)" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+                        <i class="fa-solid fa-eye-slash"></i> Che đáp án<span class="hidden sm:inline"> để tự dò bài</span>
+                    </button>
+                    <button onclick="toggleAllBlur(false)" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                        <i class="fa-solid fa-eye"></i> Hiện tất cả
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
@@ -142,7 +148,7 @@
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-extrabold text-slate-800" id="exam-subject-title">Đề kiểm tra môn Công nghệ</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Mỗi đề gồm 3 phần: Trắc nghiệm (A, B, C, D) • Tự luận điền từ • Tự luận nhập văn bản</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Mỗi đề gồm 3 phần: Trắc nghiệm (A, B, C, D) • Phần II • Phần III</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="exam-set-buttons">
                     <!-- 5 nút Đề 1 -> Đề 5 -->
@@ -170,6 +176,16 @@
             </div>
         </section>
     </main>
+
+    <!-- NÚT CUỘN NHANH LÊN ĐẦU TRANG / XUỐNG CUỐI TRANG -->
+    <div class="fixed right-3 sm:right-5 bottom-16 sm:bottom-20 flex flex-col gap-2 z-40">
+        <button type="button" onclick="scrollToTopPage()" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg flex items-center justify-center transition transform hover:scale-105" title="Lên đầu trang">
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
+        <button type="button" onclick="scrollToBottomPage()" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-center transition transform hover:scale-105" title="Xuống cuối trang">
+            <i class="fa-solid fa-arrow-down"></i>
+        </button>
+    </div>
 
     <!-- MODAL XUẤT MÃ NHÚNG GOOGLE SITES -->
     <div id="embed-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-3 sm:p-4">
@@ -210,7 +226,7 @@
     <!-- TOÀN BỘ DỮ LIỆU ĐỀ CƯƠNG & LOGIC XỬ LÝ -->
     <script>
         // =========================================================================
-        // 0. CHỨC NĂNG ĐIỀU CHỈNH KÍCH THƯỚC CHỮ (CHO BÉ DỄ ĐỌC)
+        // 0. CHỨC NĂNG ĐIỀU CHỈNH KÍCH THƯỚC CHỮ & CUỘN TRANG NHANH
         // =========================================================================
         let currentFontSize = 16; // Mặc định 16px (100%)
         const MIN_FONT_SIZE = 13;
@@ -238,6 +254,14 @@
         function resetFontSize() {
             applyFontSize(16);
             showToast("Đã đưa kích thước chữ về mặc định (100%).");
+        }
+
+        function scrollToTopPage() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToBottomPage() {
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
         }
 
         // Khôi phục cỡ chữ đã chọn trước đó nếu có
@@ -922,14 +946,10 @@
 
         // =========================================================================
         // 3. NGÂN HÀNG CÂU HỎI ĐẦY ĐỦ 100% ĐỀ CƯƠNG -> PHÂN BỔ VÀO 5 ĐỀ MỖI MÔN
-        // Mỗi đề gồm 3 phần:
-        //   - mcq: Trắc nghiệm (A, B, C, D)
-        //   - fill: Tự luận điền từ
-        //   - essay: Tự luận nhập văn bản
         // =========================================================================
         const QUESTION_BANK = {
             // ---------------------------------------------------------------------
-            // MÔN 1: CÔNG NGHỆ (Bao phủ 100% Bài 1, Bài 3, Bài 4, Bài 5)
+            // MÔN 1: CÔNG NGHỆ
             // ---------------------------------------------------------------------
             congnghe: {
                 mcq: [
@@ -961,7 +981,7 @@
             },
 
             // ---------------------------------------------------------------------
-            // MÔN 2: KHOA HỌC (Bao phủ 100% Bài 1, 2, 6, 11, 12, 16)
+            // MÔN 2: KHOA HỌC
             // ---------------------------------------------------------------------
             khoahoc: {
                 mcq: [
@@ -993,7 +1013,7 @@
             },
 
             // ---------------------------------------------------------------------
-            // MÔN 3: LỊCH SỬ - ĐỊA LÍ (Bao phủ 100% 23 câu trong đề cương)
+            // MÔN 3: LỊCH SỬ - ĐỊA LÍ (Phần III tách riêng từng câu và dùng dạng dropbox)
             // ---------------------------------------------------------------------
             lsdl: {
                 mcq: [
@@ -1016,20 +1036,149 @@
                     { q: "Ở vùng Trung du và miền núi phía Bắc, địa hình bị chia cắt gây trở ngại cho _______, đi lại của người dân.", ans: "giao thông", exp: "Theo Câu 11: Địa hình bị chia cắt -> Gây trở ngại cho giao thông, đi lại của người dân." }
                 ],
                 essay: [
-                    { q: "Em hãy kể tên 4 truyền thuyết có liên quan đến thời Hùng Vương (Câu 12) và nêu ý nghĩa của Lễ giỗ Tổ Hùng Vương (Câu 9)?", keywords: ["Con Rồng cháu Tiên", "Bánh chưng, bánh giầy", "Sơn Tinh, Thủy Tinh", "Thánh Gióng", "10 tháng Ba", "tôn vinh công lao", "Vua Hùng"], sample: "* Các truyền thuyết liên quan đến thời Hùng Vương:\n- Con Rồng cháu Tiên; Bánh chưng, bánh giầy; Sơn Tinh, Thủy Tinh; Thánh Gióng.\n* Thông tin về Lễ giỗ Tổ Hùng Vương:\n- Là ngày lễ lớn của dân tộc Việt Nam, tổ chức vào ngày 10 tháng Ba (âm lịch) hằng năm nhằm tôn vinh công lao dựng nước của các Vua Hùng.", exp: "Kiến thức Câu 9 và Câu 12 đề cương Lịch sử - Địa lí." },
-                    { q: "Nêu một hiện trạng môi trường ở địa phương em và cho biết em cùng gia đình đã làm gì để bảo vệ môi trường ở địa phương (Câu 13)?", keywords: ["ô nhiễm không khí", "ô nhiễm tiếng ồn", "ô nhiễm nguồn nước", "rác thải", "không đốt rác", "bỏ rác đúng nơi", "trồng", "cây xanh"], sample: "* Hiện trạng môi trường ở địa phương em: Ô nhiễm không khí, ô nhiễm tiếng ồn, ô nhiễm nguồn nước, ô nhiễm rác thải...\n* Hành động bảo vệ môi trường của bản thân em và gia đình:\n- Không đốt rác bừa bãi.\n- Bỏ rác đúng nơi quy định.\n- Trồng và bảo vệ cây xanh.\n- Hạn chế sử dụng các phương tiện giao thông cá nhân chạy bằng xăng dầu...", exp: "Kiến thức Câu 13 đề cương Lịch sử - Địa lí." },
-                    { q: "Nêu những điều kiện thuận lợi để phát triển hoạt động trồng lúa nước ở vùng Đồng bằng Bắc Bộ (Câu 14 & 19)?", keywords: ["đất phù sa màu mỡ", "đất đai màu mỡ", "nguồn nước dồi dào", "kinh nghiệm sản xuất"], sample: "Những điều kiện thuận lợi để phát triển hoạt động trồng lúa nước ở vùng Đồng bằng Bắc Bộ là:\n1. Đất phù sa (đất đai) màu mỡ.\n2. Nguồn nước dồi dào.\n3. Người dân giàu kinh nghiệm sản xuất.", exp: "Kiến thức Câu 14 và Câu 19 đề cương Lịch sử - Địa lí." },
-                    { q: "Vùng Trung du và miền núi phía Bắc thường xảy ra những thiên tai nào? Nêu 5 biện pháp góp phần bảo vệ thiên nhiên và phòng, chống thiên tai ở vùng này (Câu 15 & 18)?", keywords: ["lũ quét", "sạt lở đất", "sương muối", "rét đậm, rét hại", "trồng rừng", "thủy lợi", "di chuyển người dân", "tiết kiệm", "giáo dục ý thức"], sample: "* Các thiên tai thường xảy ra: Lũ quét, sạt lở đất, sương muối, rét đậm, rét hại.\n* Biện pháp bảo vệ thiên nhiên và phòng, chống thiên tai:\n1. Trồng rừng và bảo vệ rừng.\n2. Xây dựng các công trình thủy lợi.\n3. Di chuyển người dân khỏi nơi có nguy cơ xảy ra thiên tai.\n4. Sử dụng tiết kiệm và hiệu quả tài nguyên thiên nhiên.\n5. Giáo dục ý thức bảo vệ tài nguyên thiên nhiên và phòng, chống thiên tai.", exp: "Kiến thức Câu 15 và Câu 18 đề cương Lịch sử - Địa lí." },
-                    { q: "Hãy giới thiệu một số nghề thủ công truyền thống ở vùng Đồng bằng Bắc Bộ, nêu hành động giữ gìn nét đẹp sản phẩm thủ công (Câu 17) và kể 2 sự kiện lịch sử nổi bật của Hà Nội (Câu 22)?", keywords: ["gốm sứ", "đúc đồng", "thêu", "ren", "trân trọng", "quảng bá", "Hoàng Diệu", "Tuyên ngôn Độc lập", "Điện Biên Phủ trên không"], sample: "* Nghề thủ công truyền thống ở Đồng bằng Bắc Bộ: Nghề làm gốm sứ, đúc đồng, thêu, ren...\n* Hành động giữ gìn và lan tỏa:\n- Trân trọng, giữ gìn và sử dụng các sản phẩm thủ công truyền thống.\n- Giới thiệu, quảng bá nét đẹp sản phẩm với bạn bè, người thân.\n- Tìm hiểu lịch sử, ý nghĩa các làng nghề và tham gia trải nghiệm làm sản phẩm.\n* Sự kiện lịch sử nổi bật của Hà Nội: Cuộc chiến đấu chống Pháp bảo vệ thành Hà Nội dưới sự lãnh đạo của Hoàng Diệu; Bác Hồ đọc Tuyên ngôn Độc lập tại Quảng trường Ba Đình; trận \"Điện Biên Phủ trên không\"...", exp: "Kiến thức Câu 17 và Câu 22 đề cương Lịch sử - Địa lí." }
+                    {
+                        isDropdown: true,
+                        q: "Chọn đáp án đúng nhất cho từng câu hỏi dưới đây:",
+                        subQuestions: [
+                            {
+                                text: "a) Các truyền thuyết tiêu biểu có liên quan đến thời Hùng Vương là:",
+                                options: [
+                                    "Con Rồng cháu Tiên; Bánh chưng, bánh giầy; Sơn Tinh, Thủy Tinh; Thánh Gióng.",
+                                    "Sự tích Hồ Gươm; Sự tích Trầu Cau; Cây tre trăm đốt; Tấm Cám.",
+                                    "Sọ Dừa; Thạch Sanh; Cây khế; Sự tích dưa hấu.",
+                                    "Mai An Tiêm; Chử Đồng Tử; Thánh Gióng; Sự tích hoa cúc."
+                                ],
+                                ans: 0
+                            },
+                            {
+                                text: "b) Ý nghĩa của Lễ giỗ Tổ Hùng Vương hằng năm (ngày 10 tháng Ba âm lịch) là gì?",
+                                options: [
+                                    "Là ngày hội vui chơi giải trí đầu xuân của các địa phương.",
+                                    "Là ngày lễ lớn của dân tộc Việt Nam nhằm tôn vinh công lao dựng nước của các Vua Hùng.",
+                                    "Là ngày kỉ niệm chiến thắng giặc ngoại xâm trên sông Bạch Đằng.",
+                                    "Là ngày lễ cầu mưa thuận gió hòa của ngư dân vùng biển."
+                                ],
+                                ans: 1
+                            }
+                        ],
+                        exp: "Kiến thức Câu 9 và Câu 12 đề cương Lịch sử - Địa lí."
+                    },
+                    {
+                        isDropdown: true,
+                        q: "Chọn đáp án đúng nhất về môi trường ở địa phương em:",
+                        subQuestions: [
+                            {
+                                text: "a) Một số hiện trạng môi trường thường gặp ở địa phương em hiện nay là:",
+                                options: [
+                                    "Không khí luôn trong lành tuyệt đối, không có rác thải hay tiếng ồn.",
+                                    "Ô nhiễm không khí, ô nhiễm tiếng ồn, ô nhiễm nguồn nước, ô nhiễm rác thải...",
+                                    "Chỉ có hiện tượng băng tan và núi lửa phun trào.",
+                                    "Thiếu hoàn toàn cây xanh và nước sinh hoạt."
+                                ],
+                                ans: 1
+                            },
+                            {
+                                text: "b) Hành động thiết thực của em và gia đình để bảo vệ môi trường ở địa phương là:",
+                                options: [
+                                    "Đốt rác thải sinh hoạt ngay trước cửa nhà cho gọn.",
+                                    "Xả rác xuống kênh rạch để nước cuốn trôi đi.",
+                                    "Không đốt rác bừa bãi; bỏ rác đúng nơi quy định; trồng và bảo vệ cây xanh; hạn chế xe chạy xăng dầu.",
+                                    "Sử dụng thật nhiều túi ni-lông dùng một lần mỗi ngày."
+                                ],
+                                ans: 2
+                            }
+                        ],
+                        exp: "Kiến thức Câu 13 đề cương Lịch sử - Địa lí."
+                    },
+                    {
+                        isDropdown: true,
+                        q: "Chọn đáp án đúng nhất về hoạt động trồng lúa nước ở vùng Đồng bằng Bắc Bộ:",
+                        subQuestions: [
+                            {
+                                text: "a) Những điều kiện tự nhiên thuận lợi giúp Đồng bằng Bắc Bộ phát triển trồng lúa nước là:",
+                                options: [
+                                    "Đất phù sa màu mỡ và nguồn nước dồi dào từ hệ thống sông ngòi.",
+                                    "Địa hình đồi núi cao hiểm trở và khí hậu khô hạn quanh năm.",
+                                    "Đất cát ven biển nhiễm mặn và nhiều bão cát.",
+                                    "Khí hậu băng giá quanh năm và ít mưa."
+                                ],
+                                ans: 0
+                            },
+                            {
+                                text: "b) Điều kiện về con người giúp hoạt động trồng lúa nước ở vùng Đồng bằng Bắc Bộ đạt năng suất cao là:",
+                                options: [
+                                    "Người dân chưa từng làm nông nghiệp.",
+                                    "Người dân giàu kinh nghiệm sản xuất lúa nước lâu đời.",
+                                    "Người dân chỉ sống bằng nghề đánh bắt hải sản xa bờ.",
+                                    "Dân cư thưa thớt, thiếu lao động sản xuất."
+                                ],
+                                ans: 1
+                            }
+                        ],
+                        exp: "Kiến thức Câu 14 và Câu 19 đề cương Lịch sử - Địa lí."
+                    },
+                    {
+                        isDropdown: true,
+                        q: "Chọn đáp án đúng nhất về thiên tai và biện pháp phòng chống ở Trung du và miền núi phía Bắc:",
+                        subQuestions: [
+                            {
+                                text: "a) Các thiên tai thường xảy ra ở vùng Trung du và miền núi phía Bắc là:",
+                                options: [
+                                    "Sóng thần, triều cường và hạn mặn.",
+                                    "Lũ quét, sạt lở đất, sương muối, rét đậm, rét hại.",
+                                    "Bão cát sa mạc và động đất liên miên.",
+                                    "Nắng nóng quanh năm không có mùa đông."
+                                ],
+                                ans: 1
+                            },
+                            {
+                                text: "b) Biện pháp quan trọng góp phần bảo vệ thiên nhiên và phòng, chống thiên tai ở vùng này là:",
+                                options: [
+                                    "Chặt phá rừng đầu nguồn để lấy đất làm nương rẫy.",
+                                    "Khai thác khoáng sản ồ ạt không cần phục hồi môi trường.",
+                                    "Trồng rừng và bảo vệ rừng; xây dựng công trình thủy lợi; di chuyển dân khỏi vùng nguy hiểm.",
+                                    "Xây dựng nhà ở ngay sát bờ suối và chân vách núi dốc."
+                                ],
+                                ans: 2
+                            }
+                        ],
+                        exp: "Kiến thức Câu 15 và Câu 18 đề cương Lịch sử - Địa lí."
+                    },
+                    {
+                        isDropdown: true,
+                        q: "Chọn đáp án đúng nhất về nghề thủ công truyền thống và lịch sử Hà Nội:",
+                        subQuestions: [
+                            {
+                                text: "a) Một số nghề thủ công truyền thống nổi tiếng ở vùng Đồng bằng Bắc Bộ và hành động giữ gìn là:",
+                                options: [
+                                    "Nghề làm gốm sứ, đúc đồng, thêu, ren...; trân trọng, sử dụng và quảng bá sản phẩm thủ công.",
+                                    "Nghề đóng tàu viễn dương và chế tạo máy bay; chỉ trưng bày trong kho.",
+                                    "Nghề khai thác dầu khí; không giới thiệu cho người khác biết.",
+                                    "Nghề làm muối biển; thay thế hoàn toàn bằng đồ nhựa."
+                                ],
+                                ans: 0
+                            },
+                            {
+                                text: "b) Các sự kiện lịch sử nổi bật gắn liền với Thăng Long – Hà Nội là:",
+                                options: [
+                                    "Chiến thắng Điện Biên Phủ năm 1954 ở Tây Bắc.",
+                                    "Hoàng Diệu lãnh đạo chống Pháp bảo vệ thành Hà Nội; Bác Hồ đọc Tuyên ngôn Độc lập; trận 'Điện Biên Phủ trên không'.",
+                                    "Cuộc khởi nghĩa Lam Sơn ở vùng núi Thanh Hóa.",
+                                    "Chiến dịch Hồ Chí Minh giải phóng miền Nam năm 1975."
+                                ],
+                                ans: 1
+                            }
+                        ],
+                        exp: "Kiến thức Câu 17 và Câu 22 đề cương Lịch sử - Địa lí."
+                    }
                 ]
             },
 
             // ---------------------------------------------------------------------
-            // MÔN 4: TIN HỌC (Bao phủ 100% 24 câu trắc nghiệm + 4 bài thực hành)
+            // MÔN 4: TIN HỌC (Phần II dùng dạng dropbox)
             // ---------------------------------------------------------------------
             tinhoc: {
                 mcq: [
-                    // Đầy đủ 24 câu trắc nghiệm từ Bài 1 đến Bài 8 (mỗi bài 3 câu -> phân bổ đều vào 5 đề)
                     { q: "[Bài 1 - Câu 1] Phần cứng máy tính là gì?", opts: ["Các bộ phận có thể nhìn thấy, cầm nắm được", "Các trò chơi trên máy", "Các quy tắc ứng xử", "Các trang web"], ans: 0, exp: "Phần cứng máy tính là các bộ phận vật lý có thể nhìn thấy, cầm nắm được (màn hình, bàn phím, chuột, thân máy...)." },
                     { q: "[Bài 1 - Câu 2] Em hãy cho biết, đâu là phần mềm?", opts: ["Bàn phím", "Màn hình", "PowerPoint", "Chuột"], ans: 2, exp: "PowerPoint là phần mềm trình chiếu; bàn phím, màn hình, chuột là phần cứng." },
                     { q: "[Bài 1 - Câu 3] Bộ phận nào thường dùng để nhập văn bản?", opts: ["Bàn phím", "Loa", "Màn hình", "Máy in"], ans: 0, exp: "Bàn phím dùng để gõ và nhập văn bản vào máy tính." },
@@ -1056,11 +1205,11 @@
                     { q: "[Bài 8 - Câu 3] Trên trang chiếu, để đổi màu chữ của tiêu đề sang màu đỏ, em nên dùng công cụ nào trong nhóm lệnh Font:", opts: ["Nút lệnh B", "Nút lệnh I", "Nút lệnh Font Color", "Nút lệnh Center"], ans: 2, exp: "Nút lệnh Font Color (chữ A có vạch màu bên dưới) dùng để đổi màu chữ." }
                 ],
                 fill: [
-                    { q: "Hai phím có gờ trên hàng phím cơ sở giúp đặt hai ngón trỏ làm mốc là phím _______ và J.", ans: "F", exp: "Theo Bài 2: Hai phím có gờ là F và J." },
-                    { q: "Để thêm trang chiếu mới trong PowerPoint, ở thẻ Home em chọn lệnh _______.", ans: "New Slide", exp: "Theo Bài 7: Lệnh New Slide dùng để thêm trang chiếu mới." },
-                    { q: "Phần mềm luyện gõ bàn phím được hướng dẫn trong bài thực hành Bài 2 có tên là _______ Typing Tutor.", ans: "Kirans", alt: ["Kiran's", "Kiran"], exp: "Theo Thực hành Bài 2: Phần mềm Kirans Typing Tutor." },
-                    { q: "Trong bài thực hành PowerPoint chủ đề 'Cảnh đẹp quê hương', em lưu tệp theo quy tắc tên: _______.", ans: "HoTen_Lop4.pptx", alt: ["HoTen_Lop4"], exp: "Theo Thực hành Bài 7: Lưu tệp theo tên HoTen_Lop4.pptx." },
-                    { q: "Trong nhóm lệnh Font, nút lệnh _______ dùng để đổi màu chữ trên trang chiếu.", ans: "Font Color", exp: "Theo Bài 8: Nút lệnh Font Color dùng để đổi màu chữ." }
+                    { q: "Hai phím có gờ trên hàng phím cơ sở giúp đặt hai ngón trỏ làm mốc là phím _______ và J.", ans: "F", options: ["F", "G", "H", "D"], exp: "Theo Bài 2: Hai phím có gờ là F và J." },
+                    { q: "Để thêm trang chiếu mới trong PowerPoint, ở thẻ Home em chọn lệnh _______.", ans: "New Slide", options: ["New Slide", "Delete Slide", "Slide Show", "Font Color"], exp: "Theo Bài 7: Lệnh New Slide dùng để thêm trang chiếu mới." },
+                    { q: "Phần mềm luyện gõ bàn phím được hướng dẫn trong bài thực hành Bài 2 có tên là _______ Typing Tutor.", ans: "Kirans", options: ["Kirans", "Unikey", "PowerPoint", "Paint"], exp: "Theo Thực hành Bài 2: Phần mềm Kirans Typing Tutor." },
+                    { q: "Trong bài thực hành PowerPoint chủ đề 'Cảnh đẹp quê hương', em lưu tệp theo quy tắc tên: _______.", ans: "HoTen_Lop4.pptx", options: ["HoTen_Lop4.pptx", "CanhDepQueHuong.docx", "BaiTapTinHoc.xlsx", "ThucHanh.mp3"], exp: "Theo Thực hành Bài 7: Lưu tệp theo tên HoTen_Lop4.pptx." },
+                    { q: "Trong nhóm lệnh Font, nút lệnh _______ dùng để đổi màu chữ trên trang chiếu.", ans: "Font Color", options: ["Font Color", "Bold (B)", "Italic (I)", "New Slide"], exp: "Theo Bài 8: Nút lệnh Font Color dùng để đổi màu chữ." }
                 ],
                 essay: [
                     { q: "[Thực hành Bài 5] Em hãy mô tả cấu trúc cây thư mục cần tạo trong ổ đĩa D:\\ theo đúng đề cương ôn tập Tin học?", keywords: ["D:\\", "Họ và tên_Lớp", "Môn Toán", "Bài tập 1", "Môn Tin Học"], sample: "Cấu trúc cây thư mục trong ổ D:\\:\nD:\\\n└── Họ và tên_Lớp (VD: Nguyễn Văn A_4.1)\n    ├── Môn Toán\n    │   └── Bài tập 1\n    └── Môn Tin Học", exp: "Kiến thức phần Thực hành Bài 5 đề cương Tin học." },
@@ -1072,60 +1221,157 @@
             },
 
             // ---------------------------------------------------------------------
-            // MÔN 5: TIẾNG ANH (Bao phủ 100% Từ vựng, Mẫu câu Unit 1-9 & 5 dạng bài tập mục VI)
+            // MÔN 5: TIẾNG ANH (Bỏ hết gợi ý [] và (), Phần III dùng dạng dropbox)
             // ---------------------------------------------------------------------
             tienganh: {
                 mcq: [
-                    // Bao phủ dạng 3 (Choose the correct word) + mẫu câu Unit 1-9 + giới từ in/on/at
-                    { q: "What time do you __________ to school? (Mục VI.3 - Câu 1)", opts: ["go", "goes", "do", "going"], ans: 0, exp: "Sau trợ động từ 'do' trong câu hỏi 'What time do you...?', động từ giữ nguyên mẫu là 'go'." },
-                    { q: "I have English and music __________ Tuesdays. (Mục VI.3 - Câu 2)", opts: ["in", "on", "at", "from"], ans: 1, exp: "Quy tắc giới từ: 'on' + thứ trong tuần (on Tuesdays)." },
-                    { q: "Our sports day is in __________. (Mục VI.3 - Câu 3)", opts: ["May", "at", "in", "on"], ans: 0, exp: "Sau giới từ 'in' là tên tháng: 'in May' (vào tháng Năm)." },
-                    { q: "I have Vietnamese and __________ every school day. (Mục VI.3 - Câu 4)", opts: ["art", "in", "May", "at"], ans: 0, exp: "Cần một danh từ chỉ môn học song song với 'Vietnamese' -> 'art' (môn Mĩ thuật)." },
-                    { q: "I __________ up at 5 o’clock. (Mục VI.3 - Câu 5)", opts: ["got", "get", "had", "gets"], ans: 1, exp: "Thì hiện tại đơn diễn tả thói quen hằng ngày với chủ ngữ 'I' dùng động từ nguyên mẫu 'get' (get up: thức dậy)." },
-                    { q: "Where's she from? - __________ from Japan. (Unit 1)", opts: ["He's", "She's", "I'm", "They're"], ans: 1, exp: "Câu hỏi dùng đại từ 'she' (cô ấy) nên câu trả lời phải là 'She's from Japan'." },
-                    { q: "When's your birthday? - It's __________ May. (Unit 4)", opts: ["on", "at", "in", "to"], ans: 2, exp: "Quy tắc giới từ: 'in' + tháng (in May)." },
-                    { q: "I get up __________ six o'clock every morning. (Unit 2)", opts: ["in", "on", "at", "by"], ans: 2, exp: "Quy tắc giới từ: 'at' + giờ (at six o'clock)." },
-                    { q: "Can he play the piano? - No, he __________, but he can swim. (Unit 5)", opts: ["can", "can't", "isn't", "don't"], ans: 1, exp: "Câu trả lời phủ định 'No' đi với 'can't' (No, he can't)." },
-                    { q: "Why do you like English? - __________ I want to be an English teacher. (Unit 8)", opts: ["What", "When", "Because", "Where"], ans: 2, exp: "Câu hỏi 'Why' (Tại sao) luôn trả lời bắt đầu bằng 'Because' (Bởi vì)." }
+                    { q: "What time do you __________ to school?", opts: ["go", "goes", "do", "going"], ans: 0, exp: "Sau trợ động từ 'do' trong câu hỏi 'What time do you...?', động từ giữ nguyên mẫu là 'go'." },
+                    { q: "I have English and music __________ Tuesdays.", opts: ["in", "on", "at", "from"], ans: 1, exp: "Quy tắc giới từ: 'on' + thứ trong tuần (on Tuesdays)." },
+                    { q: "Our sports day is in __________.", opts: ["May", "at", "in", "on"], ans: 0, exp: "Sau giới từ 'in' là tên tháng: 'in May' (vào tháng Năm)." },
+                    { q: "I have Vietnamese and __________ every school day.", opts: ["art", "in", "May", "at"], ans: 0, exp: "Cần một danh từ chỉ môn học song song với 'Vietnamese' -> 'art' (môn Mĩ thuật)." },
+                    { q: "I __________ up at 5 o’clock.", opts: ["got", "get", "had", "gets"], ans: 1, exp: "Thì hiện tại đơn diễn tả thói quen hằng ngày với chủ ngữ 'I' dùng động từ nguyên mẫu 'get' (get up: thức dậy)." },
+                    { q: "Where's she from? - __________ from Japan.", opts: ["He's", "She's", "I'm", "They're"], ans: 1, exp: "Câu hỏi dùng đại từ 'she' (cô ấy) nên câu trả lời phải là 'She's from Japan'." },
+                    { q: "When's your birthday? - It's __________ May.", opts: ["on", "at", "in", "to"], ans: 2, exp: "Quy tắc giới từ: 'in' + tháng (in May)." },
+                    { q: "I get up __________ six o'clock every morning.", opts: ["in", "on", "at", "by"], ans: 2, exp: "Quy tắc giới từ: 'at' + giờ (at six o'clock)." },
+                    { q: "Can he play the piano? - No, he __________, but he can swim.", opts: ["can", "can't", "isn't", "don't"], ans: 1, exp: "Câu trả lời phủ định 'No' đi với 'can't' (No, he can't)." },
+                    { q: "Why do you like English? - __________ I want to be an English teacher.", opts: ["What", "When", "Because", "Where"], ans: 2, exp: "Câu hỏi 'Why' (Tại sao) luôn trả lời bắt đầu bằng 'Because' (Bởi vì)." }
                 ],
                 fill: [
-                    // Bao phủ dạng 1 (Listen & write) & dạng 2 (Look & write) trong Mục VI
-                    { q: "[Look & write - Mục VI.2.1] You eat this at a birthday party. It is made of potatoes (5 letters): _______", ans: "chips", exp: "Món ăn làm từ khoai tây trong tiệc sinh nhật là 'chips' (khoai tây chiên)." },
-                    { q: "[Look & write - Mục VI.2.2] A subject where you can draw and paint (3 letters): _______", ans: "art", exp: "Môn học vẽ và tô màu là 'art' (môn Mĩ thuật)." },
-                    { q: "[Listen & write - Mục VI.1.1] Nghe và điền từ vào chỗ trống: 'I get up at _______ o'clock.' (Gợi ý: six)", ans: "six", audio: "I get up at six o'clock.", exp: "Câu nghe chuẩn: 'I get up at six o'clock.' (Mình thức dậy lúc 6 giờ đúng)." },
-                    { q: "[Listen & write - Mục VI.1.2] Nghe và điền từ vào chỗ trống: 'My birthday is in _______.' (Gợi ý: May)", ans: "May", audio: "My birthday is in May.", exp: "Câu nghe chuẩn: 'My birthday is in May.' (Sinh nhật của mình vào tháng Năm)." },
-                    { q: "[Listen & write - Mục VI.1.4 & 1.5] Nghe và điền 1 từ: 'My favourite subject is _______.' (Gợi ý: English / IT / art)", ans: "English", alt: ["IT", "art", "music", "maths", "science"], audio: "My favourite subject is English.", exp: "Câu nghe: 'My favourite subject is English.' (Môn học yêu thích của mình là Tiếng Anh)." }
+                    { q: "You eat this at a birthday party. It is made of potatoes: _______", ans: "chips", exp: "Món ăn làm từ khoai tây trong tiệc sinh nhật là 'chips' (khoai tây chiên)." },
+                    { q: "A subject where you can draw and paint: _______", ans: "art", exp: "Môn học vẽ và tô màu là 'art' (môn Mĩ thuật)." },
+                    { q: "Nghe và điền từ vào chỗ trống: 'I get up at _______ o'clock.'", ans: "six", audio: "I get up at six o'clock.", exp: "Câu nghe chuẩn: 'I get up at six o'clock.' (Mình thức dậy lúc 6 giờ đúng)." },
+                    { q: "Nghe và điền từ vào chỗ trống: 'My birthday is in _______.'", ans: "May", audio: "My birthday is in May.", exp: "Câu nghe chuẩn: 'My birthday is in May.' (Sinh nhật của mình vào tháng Năm)." },
+                    { q: "Nghe và điền 1 từ vào chỗ trống: 'My favourite subject is _______.'", ans: "English", alt: ["IT", "art", "music", "maths", "science"], audio: "My favourite subject is English.", exp: "Câu nghe: 'My favourite subject is English.' (Môn học yêu thích của mình là Tiếng Anh)." }
                 ],
                 essay: [
-                    // Bao phủ đầy đủ dạng 4 (Read and complete) & dạng 5 (Reorder sentences 1-6) trong Mục VI
                     {
-                        q: "[Mục VI.4 - Read and complete] Điền 5 từ cho sẵn (Viet Nam | buildings | Mondays | painter | play) theo đúng thứ tự (1) đến (5) vào đoạn văn sau:\nHello, my name is Nam. I am from (1) ______. My school is in the town. There are four (2) ______ and a big playground. I go to school from (3) ______ to Fridays. My favourite subject is art because I want to be a (4) ______. At break time, I usually (5) ______ football with my friends.",
-                        keywords: ["Viet Nam", "buildings", "Mondays", "painter", "play"],
-                        sample: "Thứ tự 5 từ điền đúng:\n(1) Viet Nam\n(2) buildings\n(3) Mondays\n(4) painter\n(5) play",
-                        exp: "Đáp án chuẩn Mục VI.4 đề cương Tiếng Anh 4."
+                        isDropdown: true,
+                        q: "Chọn từ đúng nhất để hoàn thành đoạn văn sau:\nHello, my name is Nam. I am from (1) ______. My school is in the town. There are four (2) ______ and a big playground. I go to school from (3) ______ to Fridays. My favourite subject is art because I want to be a (4) ______. At break time, I usually (5) ______ football with my friends.",
+                        subQuestions: [
+                            { text: "Vị trí (1):", options: ["Viet Nam", "buildings", "Mondays", "painter"], ans: 0 },
+                            { text: "Vị trí (2):", options: ["play", "buildings", "Viet Nam", "Mondays"], ans: 1 },
+                            { text: "Vị trí (3):", options: ["painter", "play", "Mondays", "buildings"], ans: 2 },
+                            { text: "Vị trí (4):", options: ["Viet Nam", "Mondays", "play", "painter"], ans: 3 },
+                            { text: "Vị trí (5):", options: ["play", "painter", "buildings", "Viet Nam"], ans: 0 }
+                        ],
+                        exp: "Đáp án chuẩn đoạn văn Read and complete trong đề cương Tiếng Anh 4."
                     },
                     {
-                        q: "[Mục VI.5 - Reorder Câu 1 & 2] Sắp xếp các từ sau thành câu hoàn chỉnh:\n1. birthday / your / When / is / ?\n2. English / I / art / Thursday. / on / have / and /",
-                        keywords: ["When is your birthday?", "I have English and art on Thursday."],
-                        sample: "1. When is your birthday?\n2. I have English and art on Thursday. (hoặc: I have art and English on Thursday.)",
-                        exp: "Đáp án chuẩn Mục VI.5 (Câu 1 và Câu 2) đề cương Tiếng Anh 4."
+                        isDropdown: true,
+                        q: "Chọn câu được sắp xếp đúng trật tự từ:",
+                        subQuestions: [
+                            {
+                                text: "1. birthday / your / When / is / ?",
+                                options: [
+                                    "When is your birthday?",
+                                    "When your is birthday?",
+                                    "Your birthday is when?",
+                                    "Is when your birthday?"
+                                ],
+                                ans: 0
+                            },
+                            {
+                                text: "2. English / I / art / Thursday. / on / have / and /",
+                                options: [
+                                    "I have on Thursday English and art.",
+                                    "I have English and art on Thursday.",
+                                    "On Thursday have I English and art.",
+                                    "English and art I have Thursday on."
+                                ],
+                                ans: 1
+                            }
+                        ],
+                        exp: "Đáp án chuẩn phần sắp xếp câu trong đề cương Tiếng Anh 4."
                     },
                     {
-                        q: "[Mục VI.5 - Reorder Câu 3 & 4] Sắp xếp các từ sau thành câu hoàn chỉnh:\n3. you / What / time / do / up / get / ?\n4. subjects / What / you / today / have / do / ?",
-                        keywords: ["What time do you get up?", "What subjects do you have today?"],
-                        sample: "3. What time do you get up?\n4. What subjects do you have today?",
-                        exp: "Đáp án chuẩn Mục VI.5 (Câu 3 và Câu 4) đề cương Tiếng Anh 4."
+                        isDropdown: true,
+                        q: "Chọn câu được sắp xếp đúng trật tự từ:",
+                        subQuestions: [
+                            {
+                                text: "3. you / What / time / do / up / get / ?",
+                                options: [
+                                    "What time do you get up?",
+                                    "What time you do get up?",
+                                    "Do you get up what time?",
+                                    "What do time you get up?"
+                                ],
+                                ans: 0
+                            },
+                            {
+                                text: "4. subjects / What / you / today / have / do / ?",
+                                options: [
+                                    "What subjects you have do today?",
+                                    "What today subjects do you have?",
+                                    "What subjects do you have today?",
+                                    "Do you have what subjects today?"
+                                ],
+                                ans: 2
+                            }
+                        ],
+                        exp: "Đáp án chuẩn phần sắp xếp câu trong đề cương Tiếng Anh 4."
                     },
                     {
-                        q: "[Mục VI.5 - Reorder Câu 5 & 6] Sắp xếp các từ sau thành câu hoàn chỉnh:\n5. do / you / Why / like / English?\n6. Because / I / to be / want / an / English / teacher.",
-                        keywords: ["Why do you like English?", "Because I want to be an English teacher."],
-                        sample: "5. Why do you like English?\n6. Because I want to be an English teacher.",
-                        exp: "Đáp án chuẩn Mục VI.5 (Câu 5 và Câu 6) đề cương Tiếng Anh 4."
+                        isDropdown: true,
+                        q: "Chọn câu được sắp xếp đúng trật tự từ:",
+                        subQuestions: [
+                            {
+                                text: "5. do / you / Why / like / English?",
+                                options: [
+                                    "Why you do like English?",
+                                    "Why do you like English?",
+                                    "Do you why like English?",
+                                    "Why like do you English?"
+                                ],
+                                ans: 1
+                            },
+                            {
+                                text: "6. Because / I / to be / want / an / English / teacher.",
+                                options: [
+                                    "Because I want to be an English teacher.",
+                                    "Because I to be want an English teacher.",
+                                    "I want because to be an English teacher.",
+                                    "Because an English teacher I want to be."
+                                ],
+                                ans: 0
+                            }
+                        ],
+                        exp: "Đáp án chuẩn phần sắp xếp câu trong đề cương Tiếng Anh 4."
                     },
                     {
-                        q: "[Speaking & Writing - Mục III.4] Viết 3–4 câu tiếng Anh giới thiệu về bản thân em (tên, quê quán, giờ thức dậy, môn học yêu thích và nghề nghiệp mơ ước)?",
-                        keywords: ["My name is", "from Viet Nam", "get up at", "favourite subject", "want to be"],
-                        sample: "Mẫu tham khảo:\nHello, my name is Duy. I am from Viet Nam. I get up at six o'clock. My favourite subject is English because I want to be an English teacher.",
+                        isDropdown: true,
+                        q: "Chọn câu trả lời tiếng Anh phù hợp nhất cho các câu hỏi giới thiệu bản thân dưới đây:",
+                        subQuestions: [
+                            {
+                                text: "1. Where are you from?",
+                                options: [
+                                    "I'm from Viet Nam.",
+                                    "I get up at six o'clock.",
+                                    "It's in May.",
+                                    "I have maths and art."
+                                ],
+                                ans: 0
+                            },
+                            {
+                                text: "2. What time do you get up?",
+                                options: [
+                                    "It's Monday.",
+                                    "I get up at six o'clock.",
+                                    "Yes, I can.",
+                                    "I'm from Australia."
+                                ],
+                                ans: 1
+                            },
+                            {
+                                text: "3. Why do you like English?",
+                                options: [
+                                    "Because I want to be an English teacher.",
+                                    "It's in November.",
+                                    "There are three buildings.",
+                                    "I want some chips."
+                                ],
+                                ans: 0
+                            }
+                        ],
                         exp: "Vận dụng tổng hợp mẫu câu Unit 1, Unit 2 và Unit 8."
                     }
                 ]
@@ -1142,21 +1388,18 @@
                 const bank = QUESTION_BANK[sub.id];
                 EXAM_SETS[sub.id] = [];
                 for (let setIdx = 0; setIdx < 5; setIdx++) {
-                    // Phân bổ xoay vòng đảm bảo 100% câu trắc nghiệm, điền từ, tự luận xuất hiện đầy đủ qua 5 đề
                     const mcqList = [];
                     const totalMcq = bank.mcq.length;
-                    const mcqPerSet = Math.max(5, Math.ceil(totalMcq / 2)); // Mỗi đề 5 - 6 câu trắc nghiệm
+                    const mcqPerSet = Math.max(5, Math.ceil(totalMcq / 2));
                     for (let i = 0; i < mcqPerSet; i++) {
                         mcqList.push(bank.mcq[(setIdx * 2 + i) % totalMcq]);
                     }
 
-                    // Mỗi đề 3 câu điền từ (phủ hết 5 câu ngân hàng qua 5 đề)
                     const fillList = [];
                     for (let i = 0; i < 3; i++) {
                         fillList.push(bank.fill[(setIdx + i) % bank.fill.length]);
                     }
 
-                    // Mỗi đề 2 câu tự luận văn bản (phủ hết 5 câu tự luận qua 5 đề)
                     const essayList = [];
                     for (let i = 0; i < 2; i++) {
                         essayList.push(bank.essay[(setIdx + i) % bank.essay.length]);
@@ -1173,23 +1416,70 @@
         }
 
         // =========================================================================
-        // 5. HÀM PHÁT ÂM TIẾNG ANH (WEB SPEECH API)
+        // 5. HÀM ĐỌC VĂN BẢN THÀNH TIẾNG (TÀI LIỆU & ĐỀ BÀI - TIẾNG VIỆT & TIẾNG ANH)
         // =========================================================================
-        function speakEnglish(text) {
+        function stopSpeech() {
             try {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'en-US';
-                    utterance.rate = 0.9; // Tốc độ vừa phải cho học sinh lớp 4
-                    window.speechSynthesis.speak(utterance);
-                    showToast(`Đang đọc: "${text}"`);
-                } else {
-                    showToast("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói.");
                 }
+                const stopBtn = document.getElementById('btn-stop-speech');
+                if (stopBtn) stopBtn.classList.add('hidden');
+            } catch (e) {}
+        }
+
+        function speakText(text, lang = 'vi-VN') {
+            try {
+                if (!('speechSynthesis' in window)) {
+                    showToast("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói.");
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const cleanText = (text || "").replace(/_{2,}/g, " chỗ trống ").replace(/\s+/g, " ").trim();
+                if (!cleanText) return;
+
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = lang;
+                utterance.rate = lang === 'en-US' ? 0.9 : 1.0;
+
+                const stopBtn = document.getElementById('btn-stop-speech');
+                utterance.onstart = () => {
+                    if (stopBtn) stopBtn.classList.remove('hidden');
+                };
+                utterance.onend = () => {
+                    if (stopBtn) stopBtn.classList.add('hidden');
+                };
+                utterance.onerror = () => {
+                    if (stopBtn) stopBtn.classList.add('hidden');
+                };
+
+                window.speechSynthesis.speak(utterance);
+                showToast(lang === 'en-US' ? `Đang đọc tiếng Anh...` : `Đang đọc tài liệu / đề bài...`);
             } catch (e) {
                 console.error(e);
             }
+        }
+
+        function speakEnglish(text) {
+            speakText(text, 'en-US');
+        }
+
+        function readReviewCard(btn) {
+            const article = btn.closest('article');
+            if (!article) return;
+            const clone = article.cloneNode(true);
+            clone.querySelectorAll('button').forEach(b => b.remove());
+            const text = clone.innerText;
+            speakText(text, currentSubject === 'tienganh' ? 'en-US' : 'vi-VN');
+        }
+
+        function readQuestionCard(btn, lang = 'vi-VN') {
+            const card = btn.closest('[id$="-card-0"], [id$="-card-1"], [id$="-card-2"], [id$="-card-3"], [id$="-card-4"], [id$="-card-5"]') || btn.parentElement.parentElement;
+            if (!card) return;
+            const clone = card.cloneNode(true);
+            clone.querySelectorAll('button, select, input, textarea').forEach(el => el.remove());
+            const text = clone.innerText;
+            speakText(text, lang);
         }
 
         // =========================================================================
@@ -1211,6 +1501,7 @@
         }
 
         function switchMainMode(mode) {
+            stopSpeech();
             currentMode = mode;
             const tabReview = document.getElementById('tab-review');
             const tabExam = document.getElementById('tab-exam');
@@ -1236,6 +1527,7 @@
         }
 
         function selectSubject(subId) {
+            stopSpeech();
             currentSubject = subId;
             currentExamSet = 0;
             renderSubjectBar();
@@ -1273,7 +1565,6 @@
             const lessons = REVIEW_DATA[currentSubject] || [];
 
             container.innerHTML = lessons.map((lesson, idx) => {
-                // Render sơ đồ quy trình nếu có
                 let diagramHtml = '';
                 if (lesson.diagram && lesson.diagram.length > 0) {
                     diagramHtml = `
@@ -1293,7 +1584,6 @@
                     `;
                 }
 
-                // Render nhóm từ vựng tiếng Anh nếu có
                 let vocabHtml = '';
                 if (lesson.vocabGroups) {
                     vocabHtml = `
@@ -1320,7 +1610,6 @@
                     `;
                 }
 
-                // Render mẫu câu tiếng Anh nếu có
                 let sentencesHtml = '';
                 if (lesson.sentences) {
                     sentencesHtml = `
@@ -1340,17 +1629,21 @@
                     `;
                 }
 
-                // Render các khối kiến thức tiêu chuẩn
                 let blocksHtml = '';
                 if (lesson.blocks) {
                     blocksHtml = `
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mt-4">
                             ${lesson.blocks.map(b => `
                                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 hover:border-${lesson.color}-300 transition">
-                                    <h4 class="font-extrabold text-${lesson.color}-700 text-base mb-2.5 flex items-start gap-2">
-                                        <span class="w-2 h-2 rounded-full bg-${lesson.color}-500 mt-2 shrink-0"></span>
-                                        <span>${b.heading}</span>
-                                    </h4>
+                                    <div class="flex items-start justify-between gap-2 mb-2.5">
+                                        <h4 class="font-extrabold text-${lesson.color}-700 text-base flex items-start gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-${lesson.color}-500 mt-2 shrink-0"></span>
+                                            <span>${b.heading}</span>
+                                        </h4>
+                                        <button type="button" onclick="speakText(this.parentElement.parentElement.innerText, 'vi-VN')" class="w-7 h-7 rounded-full bg-${lesson.color}-100 hover:bg-${lesson.color}-600 text-${lesson.color}-700 hover:text-white flex items-center justify-center shrink-0 transition" title="Đọc mục này thành tiếng">
+                                            <i class="fa-solid fa-volume-high text-xs"></i>
+                                        </button>
+                                    </div>
                                     <ul class="space-y-2 text-sm sm:text-base text-slate-700 leading-relaxed">
                                         ${b.items.map(item => `
                                             <li class="pl-3 border-l-2 border-${lesson.color}-200 toggleable-answer ${isBlurAll ? 'blur-answer' : ''}" onclick="revealSingle(this)">
@@ -1370,7 +1663,12 @@
                             <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-${lesson.color}-100 text-${lesson.color}-800">
                                 ${lesson.badge}
                             </span>
-                            <span class="text-xs font-bold text-slate-400">Bài ${idx + 1} / ${lessons.length}</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="readReviewCard(this)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-${lesson.color}-50 hover:bg-${lesson.color}-100 text-${lesson.color}-700 border border-${lesson.color}-200 flex items-center gap-1.5 transition" title="Đọc toàn bộ bài ôn tập này thành tiếng">
+                                    <i class="fa-solid fa-volume-high"></i> Đọc bài này
+                                </button>
+                                <span class="text-xs font-bold text-slate-400">Bài ${idx + 1} / ${lessons.length}</span>
+                            </div>
                         </div>
                         <h3 class="text-lg sm:text-xl font-black text-slate-800 mt-2">${lesson.title}</h3>
                         ${diagramHtml}
@@ -1389,7 +1687,6 @@
             const subObj = SUBJECTS.find(s => s.id === currentSubject);
             document.getElementById('exam-subject-title').innerText = `Đề kiểm tra môn: ${subObj.name}`;
 
-            // Render 5 nút chọn đề
             const setBtns = document.getElementById('exam-set-buttons');
             setBtns.innerHTML = [0, 1, 2, 3, 4].map(idx => {
                 const active = idx === currentExamSet;
@@ -1404,14 +1701,17 @@
         }
 
         function selectExamSet(idx) {
+            stopSpeech();
             currentExamSet = idx;
             renderExamInterface();
         }
 
         function resetCurrentExam() {
+            stopSpeech();
             document.getElementById('exam-result-banner').classList.add('hidden');
             const examData = EXAM_SETS[currentSubject][currentExamSet];
             const container = document.getElementById('exam-questions-container');
+            const qLang = currentSubject === 'tienganh' ? 'en-US' : 'vi-VN';
 
             let html = '';
 
@@ -1425,9 +1725,14 @@
                     <div class="space-y-4 sm:space-y-5">
                         ${examData.mcq.map((item, qIdx) => `
                             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="mcq-card-${qIdx}">
-                                <p class="font-extrabold text-slate-800 text-base mb-3">
-                                    <span class="text-blue-600">Câu ${qIdx + 1}:</span> ${item.q}
-                                </p>
+                                <div class="flex items-start justify-between gap-2 mb-3">
+                                    <p class="font-extrabold text-slate-800 text-base">
+                                        <span class="text-blue-600">Câu ${qIdx + 1}:</span> ${item.q}
+                                    </p>
+                                    <button type="button" onclick="readQuestionCard(this, '${qLang}')" class="w-8 h-8 rounded-full bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white flex items-center justify-center shrink-0 transition" title="Đọc đề câu này thành tiếng">
+                                        <i class="fa-solid fa-volume-high text-xs"></i>
+                                    </button>
+                                </div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                                     ${item.opts.map((opt, oIdx) => {
                                         const letter = ['A', 'B', 'C', 'D'][oIdx];
@@ -1446,27 +1751,40 @@
                 </div>
             `;
 
-            // --- PHẦN II: TỰ LUẬN ĐIỀN TỪ ---
+            // --- PHẦN II: ĐIỀN TỪ (RIÊNG TIN HỌC DÙNG DẠNG DROPBOX) ---
+            const isTinHocPart2 = currentSubject === 'tinhoc';
             html += `
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4 sm:space-y-5">
                     <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 font-black text-xs sm:text-sm">PHẦN II</span>
-                        <h3 class="text-base sm:text-lg font-black text-slate-800">Tự luận điền từ thích hợp vào chỗ trống</h3>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">${isTinHocPart2 ? 'Chọn từ thích hợp vào chỗ trống' : 'Tự luận điền từ thích hợp vào chỗ trống'}</h3>
                     </div>
                     <div class="space-y-4">
                         ${examData.fill.map((item, fIdx) => `
                             <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="fill-card-${fIdx}">
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                    <p class="font-extrabold text-slate-800 text-base">
+                                <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+                                    <p class="font-extrabold text-slate-800 text-base flex-1">
                                         <span class="text-amber-600">Câu ${fIdx + 1}:</span> ${item.q}
                                     </p>
-                                    ${item.audio ? `
-                                        <button type="button" onclick="speakEnglish('${item.audio.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
-                                            <i class="fa-solid fa-volume-high"></i> Nghe câu mẫu
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button type="button" onclick="readQuestionCard(this, '${qLang}')" class="w-8 h-8 rounded-full bg-amber-100 hover:bg-amber-600 text-amber-700 hover:text-white flex items-center justify-center transition" title="Đọc đề câu này thành tiếng">
+                                            <i class="fa-solid fa-volume-high text-xs"></i>
                                         </button>
-                                    ` : ''}
+                                        ${item.audio ? `
+                                            <button type="button" onclick="speakEnglish('${item.audio.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm">
+                                                <i class="fa-solid fa-volume-high"></i> Nghe câu mẫu
+                                            </button>
+                                        ` : ''}
+                                    </div>
                                 </div>
-                                <input type="text" id="fill-input-${fIdx}" placeholder="Nhập từ còn thiếu vào đây..." class="w-full sm:w-96 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none font-bold text-slate-800 bg-white">
+                                ${isTinHocPart2 && item.options ? `
+                                    <select id="fill-input-${fIdx}" class="w-full sm:w-96 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none font-bold text-slate-800 bg-white">
+                                        <option value="">-- Chọn đáp án thích hợp --</option>
+                                        ${item.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                                    </select>
+                                ` : `
+                                    <input type="text" id="fill-input-${fIdx}" placeholder="Nhập từ còn thiếu vào đây..." class="w-full sm:w-96 px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-amber-500 focus:outline-none font-bold text-slate-800 bg-white">
+                                `}
                                 <div id="fill-exp-${fIdx}" class="hidden mt-3 p-3.5 rounded-xl text-sm font-semibold"></div>
                             </div>
                         `).join('')}
@@ -1474,23 +1792,58 @@
                 </div>
             `;
 
-            // --- PHẦN III: TỰ LUẬN NHẬP DẠNG VĂN BẢN ---
+            // --- PHẦN III: TỰ LUẬN VĂN BẢN HOẶC DROPBOX (LỊCH SỬ - ĐỊA LÍ & TIẾNG ANH) ---
+            const isDropdownPart3 = (currentSubject === 'lsdl' || currentSubject === 'tienganh');
             html += `
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4 sm:space-y-5">
                     <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
                         <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-black text-xs sm:text-sm">PHẦN III</span>
-                        <h3 class="text-base sm:text-lg font-black text-slate-800">Tự luận nhập dạng văn bản (Trình bày câu trả lời của em)</h3>
+                        <h3 class="text-base sm:text-lg font-black text-slate-800">${isDropdownPart3 ? 'Chọn câu trả lời đúng nhất' : 'Tự luận nhập dạng văn bản (Trình bày câu trả lời của em)'}</h3>
                     </div>
                     <div class="space-y-4">
-                        ${examData.essay.map((item, eIdx) => `
-                            <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="essay-card-${eIdx}">
-                                <p class="font-extrabold text-slate-800 text-base mb-2.5 whitespace-pre-line">
-                                    <span class="text-emerald-600">Câu ${eIdx + 1}:</span> ${item.q}
-                                </p>
-                                <textarea id="essay-input-${eIdx}" rows="4" placeholder="Em hãy gõ câu trả lời chi tiết vào đây..." class="w-full p-3.5 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-semibold text-slate-800 bg-white"></textarea>
-                                <div id="essay-exp-${eIdx}" class="hidden mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold"></div>
-                            </div>
-                        `).join('')}
+                        ${examData.essay.map((item, eIdx) => {
+                            if (item.isDropdown && item.subQuestions) {
+                                return `
+                                    <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="essay-card-${eIdx}">
+                                        <div class="flex items-start justify-between gap-2 mb-3">
+                                            <p class="font-extrabold text-slate-800 text-base whitespace-pre-line">
+                                                <span class="text-emerald-600">Câu ${eIdx + 1}:</span> ${item.q}
+                                            </p>
+                                            <button type="button" onclick="readQuestionCard(this, '${qLang}')" class="w-8 h-8 rounded-full bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center shrink-0 transition" title="Đọc đề câu này thành tiếng">
+                                                <i class="fa-solid fa-volume-high text-xs"></i>
+                                            </button>
+                                        </div>
+                                        <div class="space-y-3">
+                                            ${item.subQuestions.map((sq, sqIdx) => `
+                                                <div class="bg-white p-3 rounded-xl border border-slate-200" id="essay-sub-${eIdx}-${sqIdx}">
+                                                    <p class="font-bold text-slate-800 text-sm sm:text-base mb-2">${sq.text}</p>
+                                                    <select id="essay-select-${eIdx}-${sqIdx}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm sm:text-base text-slate-800 bg-slate-50">
+                                                        <option value="">-- Chọn câu trả lời --</option>
+                                                        ${sq.options.map((opt, optIdx) => `<option value="${optIdx}">${opt}</option>`).join('')}
+                                                    </select>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                        <div id="essay-exp-${eIdx}" class="hidden mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold"></div>
+                                    </div>
+                                `;
+                            } else {
+                                return `
+                                    <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80" id="essay-card-${eIdx}">
+                                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                                            <p class="font-extrabold text-slate-800 text-base whitespace-pre-line">
+                                                <span class="text-emerald-600">Câu ${eIdx + 1}:</span> ${item.q}
+                                            </p>
+                                            <button type="button" onclick="readQuestionCard(this, '${qLang}')" class="w-8 h-8 rounded-full bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center shrink-0 transition" title="Đọc đề câu này thành tiếng">
+                                                <i class="fa-solid fa-volume-high text-xs"></i>
+                                            </button>
+                                        </div>
+                                        <textarea id="essay-input-${eIdx}" rows="4" placeholder="Em hãy gõ câu trả lời chi tiết vào đây..." class="w-full p-3.5 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-semibold text-slate-800 bg-white"></textarea>
+                                        <div id="essay-exp-${eIdx}" class="hidden mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold"></div>
+                                    </div>
+                                `;
+                            }
+                        }).join('')}
                     </div>
                 </div>
             `;
@@ -1515,7 +1868,6 @@
                 const card = document.getElementById(`mcq-card-${qIdx}`);
                 const correctLetter = ['A', 'B', 'C', 'D'][item.ans];
 
-                // Tô màu đáp án đúng
                 const correctLabel = document.getElementById(`mcq-opt-${qIdx}-${item.ans}`);
                 correctLabel.classList.add('border-emerald-500', 'bg-emerald-50');
 
@@ -1537,7 +1889,7 @@
                 }
             });
 
-            // 2. Chấm Phần II: Tự luận điền từ (Mỗi câu 1 điểm)
+            // 2. Chấm Phần II: Điền từ / Dropbox (Mỗi câu 1 điểm)
             examData.fill.forEach((item, fIdx) => {
                 maxPoints += 1;
                 const userVal = document.getElementById(`fill-input-${fIdx}`).value;
@@ -1551,52 +1903,93 @@
                     earnedPoints += 1;
                     card.classList.add('border-emerald-400', 'bg-emerald-50/30');
                     expBox.className = "mt-3 p-3.5 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
-                    expBox.innerHTML = `<div class="font-black text-emerald-700 mb-1"><i class="fa-solid fa-circle-check"></i> ĐIỀN TỪ CHÍNH XÁC! ("${item.ans}")</div><div><strong>Giải thích:</strong> ${item.exp}</div>`;
+                    expBox.innerHTML = `<div class="font-black text-emerald-700 mb-1"><i class="fa-solid fa-circle-check"></i> CHÍNH XÁC! ("${item.ans}")</div><div><strong>Giải thích:</strong> ${item.exp}</div>`;
                 } else {
                     card.classList.add('border-rose-400', 'bg-rose-50/30');
                     expBox.className = "mt-3 p-3.5 rounded-xl text-sm font-semibold bg-rose-100 text-rose-900 border border-rose-300";
-                    expBox.innerHTML = `<div class="font-black text-rose-700 mb-1"><i class="fa-solid fa-circle-xmark"></i> CHƯA CHÍNH XÁC! Từ đúng cần điền là: <span class="underline">${item.ans}</span></div><div><strong>Giải thích:</strong> ${item.exp}</div>`;
+                    expBox.innerHTML = `<div class="font-black text-rose-700 mb-1"><i class="fa-solid fa-circle-xmark"></i> CHƯA CHÍNH XÁC! Đáp án đúng là: <span class="underline">${item.ans}</span></div><div><strong>Giải thích:</strong> ${item.exp}</div>`;
                 }
             });
 
-            // 3. Chấm Phần III: Tự luận văn bản theo từ khóa + Đối chiếu đáp án mẫu (Mỗi câu 2 điểm)
+            // 3. Chấm Phần III: Dropbox (Lịch sử - Địa lí, Anh văn) hoặc Tự luận văn bản (Mỗi câu 2 điểm)
             examData.essay.forEach((item, eIdx) => {
                 maxPoints += 2;
-                const userVal = document.getElementById(`essay-input-${eIdx}`).value;
-                const normUser = normalizeText(userVal);
                 const expBox = document.getElementById(`essay-exp-${eIdx}`);
                 const card = document.getElementById(`essay-card-${eIdx}`);
-
-                let matchedCount = 0;
-                item.keywords.forEach(kw => {
-                    if (normUser.includes(normalizeText(kw))) matchedCount++;
-                });
-
-                const ratio = item.keywords.length > 0 ? (matchedCount / item.keywords.length) : 0;
-                const pts = Math.round(ratio * 2 * 10) / 10;
-                earnedPoints += pts;
-
                 expBox.classList.remove('hidden');
-                if (ratio >= 0.6) {
-                    card.classList.add('border-emerald-400', 'bg-emerald-50/30');
-                    expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 space-y-2";
-                    expBox.innerHTML = `
-                        <div class="font-black text-emerald-700"><i class="fa-solid fa-star"></i> BÀI LÀM TỐT! (Đạt ${pts}/2 điểm - Đủ ${matchedCount}/${item.keywords.length} ý chính)</div>
-                        <div class="bg-white/80 p-3 rounded-lg border border-emerald-200 whitespace-pre-line"><strong>Đáp án chuẩn theo đề cương để bé đối chiếu:</strong>\n${item.sample}</div>
-                        <div class="text-xs text-emerald-800"><strong>Ghi chú:</strong> ${item.exp}</div>
-                    `;
+
+                if (item.isDropdown && item.subQuestions) {
+                    let correctSubs = 0;
+                    const totalSubs = item.subQuestions.length;
+                    let detailHtml = '';
+
+                    item.subQuestions.forEach((sq, sqIdx) => {
+                        const sel = document.getElementById(`essay-select-${eIdx}-${sqIdx}`);
+                        const subBox = document.getElementById(`essay-sub-${eIdx}-${sqIdx}`);
+                        const chosenVal = sel.value;
+
+                        if (chosenVal !== "" && parseInt(chosenVal) === sq.ans) {
+                            correctSubs++;
+                            subBox.classList.add('border-emerald-400', 'bg-emerald-50/50');
+                        } else {
+                            subBox.classList.add('border-rose-400', 'bg-rose-50/50');
+                        }
+                        detailHtml += `<div class="text-xs sm:text-sm"><strong>${sq.text}</strong> ➔ <span class="text-emerald-700 font-extrabold">${sq.options[sq.ans]}</span></div>`;
+                    });
+
+                    const pts = Math.round((correctSubs / totalSubs) * 2 * 10) / 10;
+                    earnedPoints += pts;
+
+                    if (correctSubs === totalSubs) {
+                        card.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                        expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 space-y-2";
+                        expBox.innerHTML = `
+                            <div class="font-black text-emerald-700"><i class="fa-solid fa-circle-check"></i> CHÍNH XÁC HOÀN TOÀN! (Đạt ${pts}/2 điểm)</div>
+                            <div class="bg-white/80 p-3 rounded-lg border border-emerald-200 space-y-1">${detailHtml}</div>
+                            <div class="text-xs text-emerald-800"><strong>Giải thích:</strong> ${item.exp}</div>
+                        `;
+                    } else {
+                        card.classList.add('border-rose-400', 'bg-rose-50/30');
+                        expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-rose-100 text-rose-950 border border-rose-300 space-y-2";
+                        expBox.innerHTML = `
+                            <div class="font-black text-rose-700"><i class="fa-solid fa-circle-xmark"></i> ĐÚNG ${correctSubs}/${totalSubs} Ý! (Đạt ${pts}/2 điểm)</div>
+                            <div class="bg-white p-3 rounded-lg border border-rose-200 space-y-1 text-slate-800"><strong>Đáp án đúng:</strong>${detailHtml}</div>
+                            <div class="text-xs text-rose-900"><strong>Giải thích:</strong> ${item.exp}</div>
+                        `;
+                    }
                 } else {
-                    card.classList.add('border-amber-400', 'bg-amber-50/30');
-                    expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-300 space-y-2";
-                    expBox.innerHTML = `
-                        <div class="font-black text-amber-800"><i class="fa-solid fa-lightbulb"></i> CẦN BỔ SUNG THÊM Ý! (Đạt ${pts}/2 điểm - Đúng ${matchedCount}/${item.keywords.length} từ khóa)</div>
-                        <div class="bg-white p-3 rounded-lg border border-amber-300 whitespace-pre-line text-slate-800"><strong>Đáp án mẫu đầy đủ theo đề cương (Bé đọc kỹ để ghi nhớ nhé):</strong>\n${item.sample}</div>
-                        <div class="text-xs text-amber-900"><strong>Ghi chú:</strong> ${item.exp}</div>
-                    `;
+                    const userVal = document.getElementById(`essay-input-${eIdx}`).value;
+                    const normUser = normalizeText(userVal);
+
+                    let matchedCount = 0;
+                    item.keywords.forEach(kw => {
+                        if (normUser.includes(normalizeText(kw))) matchedCount++;
+                    });
+
+                    const ratio = item.keywords.length > 0 ? (matchedCount / item.keywords.length) : 0;
+                    const pts = Math.round(ratio * 2 * 10) / 10;
+                    earnedPoints += pts;
+
+                    if (ratio >= 0.6) {
+                        card.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                        expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-950 border border-emerald-300 space-y-2";
+                        expBox.innerHTML = `
+                            <div class="font-black text-emerald-700"><i class="fa-solid fa-star"></i> BÀI LÀM TỐT! (Đạt ${pts}/2 điểm - Đủ ${matchedCount}/${item.keywords.length} ý chính)</div>
+                            <div class="bg-white/80 p-3 rounded-lg border border-emerald-200 whitespace-pre-line"><strong>Đáp án chuẩn theo đề cương để bé đối chiếu:</strong>\n${item.sample}</div>
+                            <div class="text-xs text-emerald-800"><strong>Ghi chú:</strong> ${item.exp}</div>
+                        `;
+                    } else {
+                        card.classList.add('border-amber-400', 'bg-amber-50/30');
+                        expBox.className = "mt-3 p-3.5 sm:p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-950 border border-amber-300 space-y-2";
+                        expBox.innerHTML = `
+                            <div class="font-black text-amber-800"><i class="fa-solid fa-lightbulb"></i> CẦN BỔ SUNG THÊM Ý! (Đạt ${pts}/2 điểm - Đúng ${matchedCount}/${item.keywords.length} từ khóa)</div>
+                            <div class="bg-white p-3 rounded-lg border border-amber-300 whitespace-pre-line text-slate-800"><strong>Đáp án mẫu đầy đủ theo đề cương (Bé đọc kỹ để ghi nhớ nhé):</strong>\n${item.sample}</div>
+                            <div class="text-xs text-amber-900"><strong>Ghi chú:</strong> ${item.exp}</div>
+                        `;
+                    }
                 }
             });
 
-            // Quy đổi điểm thang 10
             const score10 = Math.round((earnedPoints / maxPoints) * 10 * 10) / 10;
             let praise = "Cố gắng ôn lại phần thẻ ghi nhớ và làm lại đề nhé!";
             if (score10 >= 9) praise = "XUẤT SẮC! Bé đã nắm vững kiến thức đề cương rồi!";
